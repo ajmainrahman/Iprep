@@ -94,6 +94,15 @@ export const api = {
   updateSelfNote: (id: number, body: Record<string, unknown>) => put(`/api/myself/notes/${id}`, body),
   deleteSelfNote: (id: number) => del(`/api/myself/notes/${id}`),
 
+  getLife: () => get('/api/life/data'),
+  addLifeActivity: (body: Record<string, unknown>) => post('/api/life/activities', body),
+  updateLifeActivity: (id: number, body: Record<string, unknown>) => put(`/api/life/activities/${id}`, body),
+  deleteLifeActivity: (id: number) => del(`/api/life/activities/${id}`),
+  addLifeLog: (body: Record<string, unknown>) => post('/api/life/logs', body),
+  updateLifeLog: (id: number, body: Record<string, unknown>) => put(`/api/life/logs/${id}`, body),
+  deleteLifeLog: (id: number) => del(`/api/life/logs/${id}`),
+  copyLifeDay: (body: Record<string, unknown>) => post('/api/life/logs/copy-day', body),
+
   getReflection: () => get('/api/reflection/data'),
   addReflectionCategory: (body: Record<string, unknown>) => post('/api/reflection/categories', body),
   updateReflectionCategory: (id: number, body: Record<string, unknown>) => put(`/api/reflection/categories/${id}`, body),
