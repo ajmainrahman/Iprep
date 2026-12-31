@@ -1,4 +1,5 @@
 /* deep-reflection-v1 */
+/* deep-reflection-v2: one card per question, dated answers, rich text */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
@@ -10,7 +11,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { useToast } from '@/hooks/use-toast';
 import {
   User, Gem, Star, Heart, History, Trophy, Users, Zap, Briefcase, Flower2, Sparkles, BookOpen, Compass, Moon, Target, Lightbulb,
-  Plus, Pencil, Trash2, Check, ChevronLeft, ChevronRight, Flame, Shuffle, X, Search, CalendarDays,
+  Plus, Pencil, Trash2, Check, ChevronRight, Flame, Shuffle, X, Search, CalendarDays,
+  Bold, Italic, Underline, Strikethrough, List, ListOrdered, Quote, Link2, Heading2, Eraser, Undo2, Redo2, Highlighter,
 } from 'lucide-react';
 
 /* ─── Types ─────────────────────────────────────────────────────────────── */
@@ -61,24 +63,234 @@ export function computeStreak(dates: Set<string>, today: string): number {
   return n;
 }
 
-/* ─── One question with its answer box ─────────────────────────────────── */
-function QuestionCard({ q, index, saved, past, draft, saving, highlighted, onDraft, onSave, onEdit, onDelete, onOpenHistory }: {
-  q: Question; index: number; saved: Answer | undefined; past: Answer[]; draft: { body?: string; tags?: string[] } | undefined; saving: boolean; highlighted: boolean;
-  onDraft: (p: { body?: string; tags?: string[] }) => void; onSave: () => void; onEdit: () => void; onDelete: () => void; onOpenHistory: () => void;
-}) {
-  const [tagText, setTagText] = useState('');
-  const [showPast, setShowPast] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (highlighted) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, [highlighted]);
-  const body = draft?.body ?? saved?.body ?? '';
-  const tags = draft?.tags ?? splitTags(saved?.tags ?? '');
-  const dirty = (draft?.body !== undefined && draft.body !== (saved?.body ?? '')) || (draft?.tags !== undefined && draft.tags.join(',') !== (saved?.tags ?? ''));
-  const rows = Math.max(3, Math.min(12, body.split('\n').length + Math.floor(body.length / 90)));
-  function addTag() {
-    const t = tagText.replace(/,/g, ' ').trim().slice(0, 30);
-    if (t && !tags.includes(t) && tags.length < 12) onDraft({ tags: [...tags, t] });
-    setTagText('');
+/* ─── Rich text helpers ────────────────────────────────────────────────── */
+// Answers written in the editor are stored as sanitised HTML behind a marker. Older plain-text answers have no marker and are shown as text.
+const RT = '<!--rt-->';
+const ALLOWED_TAGS = new Set(['P', 'DIV', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'DEL', 'H2', 'H3', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'A', 'MARK']);
+const DROP_TAGS = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'NOSCRIPT', 'TEMPLATE', 'LINK', 'META']);
+const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function cleanInto(src: Node, out: Node, doc: Document) {
+  src.childNodes.forEach(ch => {
+    if (ch.nodeType === 3) { out.appendChild(doc.createTextNode(ch.textContent ?? '')); return; }
+    if (ch.nodeType !== 1) return;
+    const el = ch as HTMLElement; const tag = el.tagName;
+    if (DROP_TAGS.has(tag)) return;
+    if (!ALLOWED_TAGS.has(tag)) { cleanInto(el, out, doc); return; }
+    const name = tag === 'B' ? 'strong' : tag === 'I' ? 'em' : tag === 'STRIKE' || tag === 'DEL' ? 's' : tag === 'DIV' ? 'p' : tag.toLowerCase();
+    if (name === 'a') {
+      const href = (el.getAttribute('href') ?? '').trim();
+      if (!/^(https?:|mailto:)/i.test(href)) { cleanInto(el, out, doc); return; }
+      const a = doc.createElement('a'); a.setAttribute('href', href); a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer');
+      cleanInto(el, a, doc); out.appendChild(a); return;
+    }
+    if (name === 'p' && el.querySelector('ul,ol,blockquote,h2,h3,p')) { cleanInto(el, out, doc); return; } // a paragraph cannot hold blocks
+    const n = doc.createElement(name); cleanInto(el, n, doc); out.appendChild(n);
+  });
+}
+export function sanitizeHtml(html: string): string {
+  if (typeof DOMParser === 'undefined') return escapeHtml(html);
+  const doc = new DOMParser().parseFromString(`<body>${html}`, 'text/html');
+  const box = doc.createElement('div'); cleanInto(doc.body, box, doc); return box.innerHTML;
+}
+const plainMemo = new Map<string, string>();
+export function plain(body: string): string {
+  const hit = plainMemo.get(body); if (hit !== undefined) return hit;
+  let out = body;
+  if (body.startsWith(RT) && typeof DOMParser !== 'undefined') {
+    const spaced = body.slice(RT.length).replace(/<(br|\/p|\/li|\/h2|\/h3|\/blockquote)[^>]*>/gi, '$&\n');
+    out = (new DOMParser().parseFromString(`<body>${spaced}`, 'text/html').body.textContent ?? '').replace(/\n{3,}/g, '\n\n');
   }
+  if (plainMemo.size > 3000) plainMemo.clear();
+  plainMemo.set(body, out); return out;
+}
+const hasText = (html: string) => plain(RT + html).trim().length > 0;
+/** HTML to show for a stored answer (always sanitised). */
+export function toHtml(body: string): string {
+  if (body.startsWith(RT)) return sanitizeHtml(body.slice(RT.length));
+  return body.split('\n').map(l => `<p>${l.trim() ? escapeHtml(l) : '<br>'}</p>`).join('');
+}
+const RICH_CLS = 'break-words text-[15px] leading-relaxed text-[#17243D] [&_p]:my-1.5 [&_ul]:my-1.5 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-1.5 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-0.5 [&_h2]:mb-1 [&_h2]:mt-3 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:mb-1 [&_h3]:mt-2 [&_h3]:text-base [&_h3]:font-bold [&_blockquote]:my-2 [&_blockquote]:border-l-4 [&_blockquote]:border-[#A9DCE8] [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-[#475569] [&_a]:text-[#176B73] [&_a]:underline [&_mark]:rounded-sm [&_mark]:bg-[#FFE98A] [&_mark]:px-0.5 [&_strong]:font-bold [&_em]:italic [&_u]:underline [&_s]:line-through';
+
+function RichView({ body, className = '' }: { body: string; className?: string }) {
+  const html = useMemo(() => toHtml(body), [body]);
+  return <div className={`${RICH_CLS} ${className}`} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+/* ─── Rich text editor (no extra packages: a contentEditable box and a small toolbar) ─── */
+type Fmt = 'bold' | 'italic' | 'underline' | 'strike' | 'h2' | 'ul' | 'ol' | 'quote' | 'mark';
+function RichEditor({ initialHtml, label, testid, autoFocus, onChange, onSubmit }: {
+  initialHtml: string; label: string; testid: string; autoFocus?: boolean; onChange: (html: string) => void; onSubmit?: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState<Partial<Record<Fmt, boolean>>>({});
+  useEffect(() => { if (ref.current) { ref.current.innerHTML = initialHtml; if (autoFocus) ref.current.focus(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const onSel = () => {
+      const el = ref.current; const s = window.getSelection();
+      if (!el || !s || !s.anchorNode || !el.contains(s.anchorNode)) return;
+      const node = s.anchorNode.nodeType === 1 ? (s.anchorNode as Element) : s.anchorNode.parentElement;
+      const block = String(document.queryCommandValue('formatBlock') || '').toLowerCase();
+      setActive({
+        bold: document.queryCommandState('bold'), italic: document.queryCommandState('italic'), underline: document.queryCommandState('underline'), strike: document.queryCommandState('strikeThrough'),
+        ul: document.queryCommandState('insertUnorderedList'), ol: document.queryCommandState('insertOrderedList'), h2: block === 'h2', quote: block === 'blockquote', mark: !!node?.closest('mark'),
+      });
+    };
+    document.addEventListener('selectionchange', onSel); return () => document.removeEventListener('selectionchange', onSel);
+  }, []);
+  function emit() {
+    const el = ref.current; if (!el) return;
+    if (!el.textContent?.trim() && !el.querySelector('ul,ol,blockquote,li') && el.innerHTML !== '') el.innerHTML = '';
+    onChange(sanitizeHtml(el.innerHTML));
+  }
+  function run(cmd: string, value?: string) { ref.current?.focus(); document.execCommand(cmd, false, value); emit(); }
+  function toggleBlock(tag: 'h2' | 'blockquote') {
+    const cur = String(document.queryCommandValue('formatBlock') || '').toLowerCase();
+    run('formatBlock', cur === tag ? '<p>' : `<${tag}>`);
+  }
+  function link() {
+    ref.current?.focus();
+    const sel = window.getSelection();
+    if (sel && sel.anchorNode && (sel.anchorNode.nodeType === 1 ? (sel.anchorNode as Element) : sel.anchorNode.parentElement)?.closest('a')) { run('unlink'); return; }
+    const raw = window.prompt('Link address (https://…)'); if (!raw) return;
+    const url = /^(https?:|mailto:)/i.test(raw.trim()) ? raw.trim() : `https://${raw.trim()}`;
+    run('createLink', url);
+  }
+  function highlight() {
+    ref.current?.focus();
+    const s = window.getSelection(); if (!s || !s.rangeCount) return;
+    const node = s.anchorNode && (s.anchorNode.nodeType === 1 ? (s.anchorNode as Element) : s.anchorNode.parentElement);
+    const mk = node?.closest('mark');
+    if (mk) { const r = document.createRange(); r.selectNode(mk); s.removeAllRanges(); s.addRange(r); document.execCommand('insertHTML', false, mk.innerHTML); emit(); return; }
+    if (s.isCollapsed) return;
+    const frag = s.getRangeAt(0).cloneContents(); const tmp = document.createElement('div'); tmp.appendChild(frag);
+    document.execCommand('insertHTML', false, `<mark>${sanitizeHtml(tmp.innerHTML)}</mark>`); emit();
+  }
+  function paste(e: React.ClipboardEvent<HTMLDivElement>) {
+    e.preventDefault();
+    const html = e.clipboardData.getData('text/html'); const text = e.clipboardData.getData('text/plain');
+    if (html) document.execCommand('insertHTML', false, sanitizeHtml(html)); else document.execCommand('insertText', false, text);
+    emit();
+  }
+  const tools: { k: string; icon: React.ComponentType<{ className?: string }>; label: string; on?: boolean; fn: () => void }[] = [
+    { k: 'bold', icon: Bold, label: 'Bold', on: active.bold, fn: () => run('bold') },
+    { k: 'italic', icon: Italic, label: 'Italic', on: active.italic, fn: () => run('italic') },
+    { k: 'underline', icon: Underline, label: 'Underline', on: active.underline, fn: () => run('underline') },
+    { k: 'strike', icon: Strikethrough, label: 'Strikethrough', on: active.strike, fn: () => run('strikeThrough') },
+    { k: 'mark', icon: Highlighter, label: 'Highlight selected text', on: active.mark, fn: highlight },
+    { k: 'h2', icon: Heading2, label: 'Heading', on: active.h2, fn: () => toggleBlock('h2') },
+    { k: 'ul', icon: List, label: 'Bulleted list', on: active.ul, fn: () => run('insertUnorderedList') },
+    { k: 'ol', icon: ListOrdered, label: 'Numbered list', on: active.ol, fn: () => run('insertOrderedList') },
+    { k: 'quote', icon: Quote, label: 'Quote', on: active.quote, fn: () => toggleBlock('blockquote') },
+    { k: 'link', icon: Link2, label: 'Add or remove a link', fn: link },
+    { k: 'clear', icon: Eraser, label: 'Clear formatting', fn: () => { ref.current?.focus(); document.execCommand('removeFormat'); document.execCommand('unlink'); document.execCommand('formatBlock', false, '<p>'); emit(); } },
+    { k: 'undo', icon: Undo2, label: 'Undo', fn: () => run('undo') },
+    { k: 'redo', icon: Redo2, label: 'Redo', fn: () => run('redo') },
+  ];
+  return (
+    <div className="mt-3 overflow-hidden rounded-xl border border-[#D5DEE6] bg-white focus-within:border-[#176B73] focus-within:ring-2 focus-within:ring-[#A9DCE8]">
+      <div className="flex gap-0.5 overflow-x-auto border-b border-[#EEF2F6] bg-[#F8FAFC] p-1" role="toolbar" aria-label="Text formatting" data-testid={`${testid}-toolbar`}>
+        {tools.map(t => (
+          <button key={t.k} type="button" title={t.label} aria-label={t.label} aria-pressed={t.on ?? false} data-testid={`${testid}-${t.k}`}
+            onMouseDown={e => e.preventDefault()} onClick={t.fn}
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors ${t.on ? 'bg-[#DFF1F3] text-[#176B73]' : 'text-[#475569] hover:bg-[#EEF2F6]'}`}><t.icon className="h-4 w-4" /></button>
+        ))}
+      </div>
+      <div ref={ref} contentEditable suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label={label} data-testid={testid}
+        data-placeholder="Write honestly. No one is judging you here."
+        onFocus={() => { try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch { /* ignore */ } }}
+        onInput={emit} onPaste={paste}
+        onKeyDown={e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); onSubmit?.(); } }}
+        className={`${RICH_CLS} max-h-[60vh] min-h-[8rem] overflow-y-auto px-3 py-2.5 outline-none empty:before:text-muted-foreground empty:before:content-[attr(data-placeholder)]`} />
+    </div>
+  );
+}
+
+function TagInput({ tags, onChange }: { tags: string[]; onChange: (t: string[]) => void }) {
+  const [text, setText] = useState('');
+  function add() {
+    const t = text.replace(/,/g, ' ').trim().slice(0, 30);
+    if (t && !tags.includes(t) && tags.length < 12) onChange([...tags, t]);
+    setText('');
+  }
+  return (
+    <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+      {tags.map(t => (
+        <span key={t} className="inline-flex items-center gap-1 rounded-full bg-[#EEF2FF] px-2.5 py-1 text-[11px] font-semibold text-[#233B63]">{t}
+          <button type="button" aria-label={`Remove tag ${t}`} onClick={() => onChange(tags.filter(x => x !== t))} className="text-[#64748B] hover:text-[#D95757]"><X className="h-3 w-3" /></button>
+        </span>
+      ))}
+      <input value={text} onChange={e => setText(e.target.value)} placeholder="+ tag" aria-label="Add a tag" maxLength={30}
+        onKeyDown={e => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add(); } }} onBlur={add}
+        className="h-7 w-20 rounded-full border border-dashed border-[#CBD5E1] bg-transparent px-2.5 text-[11px] outline-none focus:border-[#176B73]" />
+    </div>
+  );
+}
+
+function DateField({ value, max, onChange, testid }: { value: string; max: string; onChange: (d: string) => void; testid: string }) {
+  return (
+    <label className="flex items-center gap-1.5 text-xs font-semibold text-[#64748B]"><CalendarDays className="h-3.5 w-3.5" /><span className="sr-only">Date of this answer</span>
+      <input type="date" value={value} max={max} data-testid={testid} onChange={e => e.target.value && e.target.value <= max && onChange(e.target.value)} className="h-9 rounded-lg border bg-white px-2 text-sm font-semibold text-[#17243D]" />
+    </label>
+  );
+}
+
+/* ─── One saved answer, with the date it was written ───────────────────── */
+function EntryCard({ a, today, onSave, onDelete }: { a: Answer; today: string; onSave: (a: Answer, v: { body: string; tags: string[]; date: string }) => Promise<unknown>; onDelete: (a: Answer) => void }) {
+  const [editing, setEditing] = useState(false);
+  const [html, setHtml] = useState(() => toHtml(a.body)); const [tags, setTags] = useState(() => splitTags(a.tags)); const [date, setDate] = useState(a.date);
+  const [busy, setBusy] = useState(false);
+  const openEdit = () => { setHtml(toHtml(a.body)); setTags(splitTags(a.tags)); setDate(a.date); setEditing(true); };
+  async function save() {
+    if (!hasText(html) || busy) return;
+    setBusy(true);
+    try { await onSave(a, { body: RT + html, tags, date }); setEditing(false); } catch { /* the error toast is already shown */ } finally { setBusy(false); }
+  }
+  if (editing) {
+    return (
+      <li className="rounded-xl border border-[#A9DCE8] bg-[#F8FCFD] p-3" data-testid={`entry-${a.id}-editing`}>
+        <RichEditor initialHtml={toHtml(a.body)} label="Edit your answer" testid={`entry-${a.id}-editor`} autoFocus onChange={setHtml} onSubmit={save} />
+        <TagInput tags={tags} onChange={setTags} />
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <DateField value={date} max={today} onChange={setDate} testid={`entry-${a.id}-date`} />
+          <div className="flex items-center gap-2">
+            <Button type="button" size="sm" variant="outline" className="h-9" onClick={() => setEditing(false)}>Cancel</Button>
+            <Button type="button" size="sm" disabled={!hasText(html) || busy} onClick={save} data-testid={`entry-${a.id}-save`} className="h-9 text-white" style={{ background: 'linear-gradient(120deg, #233B63, #176B73)' }}><Check className="mr-1 h-3.5 w-3.5" /> {busy ? 'Saving…' : 'Save'}</Button>
+          </div>
+        </div>
+      </li>
+    );
+  }
+  return (
+    <li className="rounded-xl bg-[#F8FAFC] p-3" data-testid={`entry-${a.id}`}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[11px] font-bold text-[#176B73] ring-1 ring-[#E3EAF0]" data-testid={`entry-${a.id}-when`}><CalendarDays className="h-3 w-3" /> {niceDate(a.date)}</span>
+          {splitTags(a.tags).map(t => <span key={t} className="rounded-full bg-[#EEF2FF] px-2 py-0.5 text-[10px] font-semibold text-[#233B63]">{t}</span>)}
+        </div>
+        <div className="flex shrink-0 items-center">
+          <button type="button" aria-label="Edit this answer" data-testid={`entry-${a.id}-edit`} onClick={openEdit} className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-white"><Pencil className="h-3.5 w-3.5" /></button>
+          <button type="button" aria-label="Delete this answer" onClick={() => onDelete(a)} className="flex h-8 w-8 items-center justify-center rounded-lg text-[#D95757] hover:bg-[#FBEEEE]"><Trash2 className="h-3.5 w-3.5" /></button>
+        </div>
+      </div>
+      <RichView body={a.body} className="mt-1.5" />
+    </li>
+  );
+}
+
+/* ─── One question, shown once, with every answer you have written under it ─── */
+function QuestionCard({ q, index, entries, draft, today, saving, highlighted, onDraft, onSaveNew, onSaveEntry, onDeleteEntry, onEdit, onDelete }: {
+  q: Question; index: number; entries: Answer[]; draft: { html: string; tags: string[]; date: string } | undefined; today: string; saving: boolean; highlighted: boolean;
+  onDraft: (p: Partial<{ html: string; tags: string[]; date: string }> | null) => void; onSaveNew: () => Promise<unknown>;
+  onSaveEntry: (a: Answer, v: { body: string; tags: string[]; date: string }) => Promise<unknown>; onDeleteEntry: (a: Answer) => void; onEdit: () => void; onDelete: () => void;
+}) {
+  const [adding, setAdding] = useState(false);
+  const ref = useRef<HTMLLIElement>(null);
+  useEffect(() => { if (highlighted) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, [highlighted]);
+  const composing = entries.length === 0 || adding || !!draft;
+  const html = draft?.html ?? ''; const tags = draft?.tags ?? []; const date = draft?.date ?? today;
+  const canSave = hasText(html);
+  async function save() { if (!canSave || saving) return; try { await onSaveNew(); setAdding(false); } catch { /* toast already shown */ } }
   return (
     <li ref={ref} data-testid={`rq-${q.id}`} className={`rounded-2xl border bg-white p-4 shadow-[0_8px_30px_rgba(23,36,61,.04)] transition-shadow ${highlighted ? 'border-[#176B73] ring-2 ring-[#A9DCE8]' : 'border-[#E3EAF0]'}`}>
       <div className="flex items-start gap-3">
@@ -90,48 +302,28 @@ function QuestionCard({ q, index, saved, past, draft, saving, highlighted, onDra
         </div>
       </div>
 
-      <Textarea
-        aria-label={`Answer to: ${q.text}`} data-testid={`rq-${q.id}-body`} value={body} rows={rows} maxLength={20000}
-        placeholder="Write honestly. No one is judging you here."
-        className="mt-3 resize-y text-[15px] leading-relaxed" style={{ minHeight: '5.5rem' }}
-        onChange={e => onDraft({ body: e.target.value })}
-        onKeyDown={e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && dirty) { e.preventDefault(); onSave(); } }}
-      />
-
-      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-        {tags.map(t => (
-          <span key={t} className="inline-flex items-center gap-1 rounded-full bg-[#EEF2FF] px-2.5 py-1 text-[11px] font-semibold text-[#233B63]">{t}
-            <button type="button" aria-label={`Remove tag ${t}`} onClick={() => onDraft({ tags: tags.filter(x => x !== t) })} className="text-[#64748B] hover:text-[#D95757]"><X className="h-3 w-3" /></button>
-          </span>
-        ))}
-        <input value={tagText} onChange={e => setTagText(e.target.value)} placeholder="+ tag" aria-label="Add a tag" maxLength={30}
-          onKeyDown={e => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addTag(); } }} onBlur={addTag}
-          className="h-7 w-20 rounded-full border border-dashed border-[#CBD5E1] bg-transparent px-2.5 text-[11px] outline-none focus:border-[#176B73]" />
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[11px] text-muted-foreground" data-testid={`rq-${q.id}-state`}>
-          {dirty ? 'Unsaved changes' : saved ? `Saved · ${words(saved.body)} words` : 'Not answered yet'}
-          {!dirty && saved && <Check className="ml-1 inline h-3 w-3 text-[#0F8F72]" />}
-        </span>
-        <div className="flex items-center gap-2">
-          {past.length > 0 && <button type="button" onClick={() => setShowPast(v => !v)} aria-expanded={showPast} className="min-h-[36px] px-1 text-xs font-semibold text-[#176B73] hover:underline">{showPast ? 'Hide' : 'Earlier'} answers ({past.length})</button>}
-          <Button type="button" size="sm" disabled={!dirty || saving} onClick={onSave} data-testid={`rq-${q.id}-save`} className="h-9 text-white" style={{ background: 'linear-gradient(120deg, #233B63, #176B73)' }}>
-            <Check className="mr-1 h-3.5 w-3.5" /> {saving ? 'Saving…' : 'Save'}
-          </Button>
-        </div>
-      </div>
-
-      {showPast && (
-        <ul className="mt-3 space-y-2 border-t border-[#EEF2F6] pt-3" data-testid={`rq-${q.id}-past`}>
-          {past.slice(0, 4).map(a => (
-            <li key={a.id} className="rounded-xl bg-[#F8FAFC] p-3 text-xs">
-              <p className="mb-1 flex items-center gap-1 font-semibold text-[#64748B]"><CalendarDays className="h-3 w-3" /> {niceDate(a.date)}</p>
-              <p className="whitespace-pre-wrap break-words text-[#475569]">{a.body}</p>
-            </li>
-          ))}
-          {past.length > 4 && <li><button type="button" onClick={onOpenHistory} className="text-xs font-semibold text-[#176B73] hover:underline">See all {past.length} in History</button></li>}
+      {entries.length > 0 && (
+        <ul className="mt-3 space-y-2" data-testid={`rq-${q.id}-entries`}>
+          {entries.map(a => <EntryCard key={a.id} a={a} today={today} onSave={onSaveEntry} onDelete={onDeleteEntry} />)}
         </ul>
+      )}
+
+      {composing ? (
+        <div data-testid={`rq-${q.id}-composer`}>
+          <RichEditor key={`c-${q.id}-${entries.length}`} initialHtml={html} label={`Answer to: ${q.text}`} testid={`rq-${q.id}-body`} onChange={h => onDraft({ html: h })} onSubmit={save} />
+          <TagInput tags={tags} onChange={t => onDraft({ tags: t })} />
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <DateField value={date} max={today} onChange={d => onDraft({ date: d })} testid={`rq-${q.id}-date`} />
+            <div className="flex items-center gap-2">
+              {entries.length > 0 && <Button type="button" size="sm" variant="outline" className="h-9" onClick={() => { setAdding(false); onDraft(null); }}>Cancel</Button>}
+              <Button type="button" size="sm" disabled={!canSave || saving} onClick={save} data-testid={`rq-${q.id}-save`} className="h-9 text-white" style={{ background: 'linear-gradient(120deg, #233B63, #176B73)' }}>
+                <Check className="mr-1 h-3.5 w-3.5" /> {saving ? 'Saving…' : 'Save answer'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <button type="button" onClick={() => setAdding(true)} data-testid={`rq-${q.id}-add`} className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-dashed border-[#B9D3D6] px-3 text-sm font-semibold text-[#176B73] hover:bg-[#F2FAFB]"><Plus className="h-4 w-4" /> Add another answer</button>
       )}
     </li>
   );
@@ -157,8 +349,7 @@ export function DeepReflectionTab() {
 
   const [view, setView] = useState<'today' | 'history' | 'insights'>('today');
   const [catId, setCatId] = useState<number | null>(null);
-  const [date, setDate] = useState(today);
-  const [drafts, setDrafts] = useState<Record<number, { body?: string; tags?: string[] }>>({});
+  const [drafts, setDrafts] = useState<Record<number, { html: string; tags: string[]; date: string }>>({});
   const [savingId, setSavingId] = useState<number | null>(null);
   const [highlight, setHighlight] = useState<number | null>(null);
   const [wantCat, setWantCat] = useState<number | null>(null); // a category you just created, selected as soon as it arrives
@@ -172,7 +363,6 @@ export function DeepReflectionTab() {
     if (wantCat !== null) { if (categories.some(c => c.id === wantCat)) { setCatId(wantCat); setWantCat(null); } return; }
     if (categories.length && (catId === null || !categories.some(c => c.id === catId))) setCatId(categories[0].id);
   }, [categories, catId, wantCat]);
-  useEffect(() => { setDrafts({}); }, [date]);
   useEffect(() => { if (catId !== null) document.querySelector(`[data-cat-id="${catId}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest' }); }, [catId]);
   useEffect(() => { if (highlight !== null) { const t = setTimeout(() => setHighlight(null), 2500); return () => clearTimeout(t); } }, [highlight]);
 
@@ -187,11 +377,12 @@ export function DeepReflectionTab() {
   const cat = categories.find(c => c.id === catId) ?? null;
   const qById = useMemo(() => new Map(questions.map(q => [q.id, q])), [questions]);
   const catQuestions = useMemo(() => questions.filter(q => q.categoryId === catId), [questions, catId]);
-  const answerKey = (qid: number, d: string) => `${qid}|${d}`;
-  const answerMap = useMemo(() => new Map(answers.map(a => [answerKey(a.questionId, a.date), a])), [answers]);
-  const pastFor = (qid: number) => answers.filter(a => a.questionId === qid && a.date < date && a.body.trim()).sort((a, b) => b.date.localeCompare(a.date));
-
-  const answeredOn = (d: string, qs: Question[]) => qs.filter(q => (answerMap.get(answerKey(q.id, d))?.body ?? '').trim()).length;
+  const entriesByQ = useMemo(() => {
+    const m = new Map<number, Answer[]>();
+    answers.filter(x => x.body.trim()).sort((x, y) => y.date.localeCompare(x.date) || y.id - x.id).forEach(x => { const l = m.get(x.questionId); if (l) l.push(x); else m.set(x.questionId, [x]); });
+    return m;
+  }, [answers]);
+  const answeredCount = (qs: Question[]) => qs.filter(q => entriesByQ.has(q.id)).length;
   const dateSet = useMemo(() => new Set(answers.filter(a => a.body.trim()).map(a => a.date)), [answers]);
   const streak = useMemo(() => computeStreak(dateSet, today), [dateSet, today]);
   const monthPrefix = today.slice(0, 7);
@@ -203,18 +394,25 @@ export function DeepReflectionTab() {
   const todayCount = answers.filter(a => a.date === today && a.body.trim()).length;
 
   const saveAnswer = useMutation({
-    mutationFn: (v: { questionId: number; date: string; body: string; tags: string[] }) => check(api.saveReflectionAnswer(v)),
-    onSuccess: (_r, v) => { setDrafts(d => { const n = { ...d }; delete n[v.questionId]; return n; }); refresh(); },
+    mutationFn: (v: { id?: number; questionId: number; date: string; body: string; tags: string[] }) =>
+      check(v.id ? api.updateReflectionAnswer(v.id, { date: v.date, body: v.body, tags: v.tags }) : api.addReflectionAnswer({ questionId: v.questionId, date: v.date, body: v.body, tags: v.tags })),
+    onSuccess: (_r, v) => { if (!v.id) setDrafts(d => { const n = { ...d }; delete n[v.questionId]; return n; }); refresh(); toast({ title: v.id ? 'Answer updated' : 'Answer saved' }); },
     onError: fail,
     onSettled: () => setSavingId(null),
   });
-  function save(q: Question) {
-    const saved = answerMap.get(answerKey(q.id, date));
-    const dr = drafts[q.id]; if (!dr) return;
+  function saveNew(q: Question) {
+    const dr = drafts[q.id]; if (!dr || !plain(RT + dr.html).trim()) return Promise.resolve();
     setSavingId(q.id);
-    saveAnswer.mutate({ questionId: q.id, date, body: dr.body ?? saved?.body ?? '', tags: dr.tags ?? splitTags(saved?.tags ?? '') });
+    return saveAnswer.mutateAsync({ questionId: q.id, date: dr.date || today, body: RT + dr.html, tags: dr.tags });
   }
-  function setDraft(qid: number, p: { body?: string; tags?: string[] }) { setDrafts(d => ({ ...d, [qid]: { ...d[qid], ...p } })); }
+  const saveEntry = (a: Answer, v: { body: string; tags: string[]; date: string }) => saveAnswer.mutateAsync({ id: a.id, questionId: a.questionId, ...v });
+  async function removeAnswer(a: Answer) {
+    if (!window.confirm(`Delete your answer from ${niceDate(a.date)}?`)) return;
+    try { await check(api.deleteReflectionAnswer(a.id)); toast({ title: 'Answer deleted' }); } catch (e) { fail(e); } finally { refresh(); }
+  }
+  function setDraft(qid: number, p: Partial<{ html: string; tags: string[]; date: string }> | null) {
+    setDrafts(d => { const n = { ...d }; if (p === null) delete n[qid]; else n[qid] = { html: '', tags: [], date: today, ...d[qid], ...p }; return n; });
+  }
 
   const catMut = useMutation({
     mutationFn: (v: { id?: number; body: Record<string, unknown> }) => check(v.id ? api.updateReflectionCategory(v.id, v.body) : api.addReflectionCategory(v.body)),
@@ -241,14 +439,14 @@ export function DeepReflectionTab() {
     try { await check(api.deleteReflectionQuestion(q.id)); } catch (e) { fail(e); } finally { refresh(); }
   }
   function surprise() {
-    const open = questions.filter(q => !(answerMap.get(answerKey(q.id, date))?.body ?? '').trim());
-    if (!open.length) { toast({ title: 'All questions answered for this day. Well done.' }); return; }
+    const open = questions.filter(q => !entriesByQ.has(q.id));
+    if (!open.length) { toast({ title: 'Every question has an answer. Well done.' }); return; }
     const q = open[Math.floor(Math.random() * open.length)];
     setCatId(q.categoryId); setView('today'); setHighlight(q.id);
   }
-  function openQuestion(qid: number, d: string) {
+  function openQuestion(qid: number) {
     const q = qById.get(qid); if (!q) return;
-    setCatId(q.categoryId); setDate(d); setView('today'); setHighlight(qid);
+    setCatId(q.categoryId); setView('today'); setHighlight(qid);
   }
 
   /* ─ Insights ─ */
@@ -267,7 +465,7 @@ export function DeepReflectionTab() {
       .sort((a, b) => (a.last ?? '').localeCompare(b.last ?? '')).slice(0, 5);
     const top = questions.map(q => ({ q, n: counts.get(q.id) ?? 0 })).filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 3);
     const neverCount = questions.filter(q => !counts.has(q.id)).length;
-    const wordTotal = answers.reduce((a, x) => a + words(x.body), 0);
+    const wordTotal = answers.reduce((a, x) => a + words(plain(x.body)), 0);
     return { perDay, maxDay, byCat, waiting, top, neverCount, wordTotal };
   }, [answers, questions, categories]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -275,7 +473,7 @@ export function DeepReflectionTab() {
   const historyRows = useMemo(() => {
     const s = histSearch.trim().toLowerCase();
     return answers.filter(a => a.body.trim())
-      .filter(a => { const q = qById.get(a.questionId); if (!q) return false; if (histCat !== 'all' && q.categoryId !== histCat) return false; return !s || a.body.toLowerCase().includes(s) || q.text.toLowerCase().includes(s) || a.tags.toLowerCase().includes(s); })
+      .filter(a => { const q = qById.get(a.questionId); if (!q) return false; if (histCat !== 'all' && q.categoryId !== histCat) return false; return !s || plain(a.body).toLowerCase().includes(s) || q.text.toLowerCase().includes(s) || a.tags.toLowerCase().includes(s); })
       .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
   }, [answers, qById, histCat, histSearch]);
 
@@ -315,13 +513,13 @@ export function DeepReflectionTab() {
       </div>
 
       <div className="flex gap-1 overflow-x-auto border-b border-[#E3EAF0]" role="tablist" aria-label="Deep Reflection views">
-        {([['today', "Today's Reflection"], ['history', 'History'], ['insights', 'Insights']] as const).map(([k, label]) => (
+        {([['today', 'Questions'], ['history', 'History'], ['insights', 'Insights']] as const).map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={view === k} data-testid={`rf-tab-${k}`} onClick={() => setView(k)}
             className={`min-h-[44px] shrink-0 border-b-2 px-4 text-sm font-semibold transition-colors ${view === k ? 'border-[#176B73] text-[#176B73]' : 'border-transparent text-muted-foreground hover:text-[#17243D]'}`}>{label}</button>
         ))}
       </div>
 
-      {/* ───── TODAY ───── */}
+      {/* ───── QUESTIONS ───── */}
       {view === 'today' && (
         <div className="grid items-start gap-5 lg:grid-cols-[19rem_minmax(0,1fr)]">
           <aside className="min-w-0 rounded-2xl border border-[#E3EAF0] bg-white p-3 shadow-[0_8px_30px_rgba(23,36,61,.045)] sm:p-4" data-testid="rf-categories">
@@ -333,14 +531,14 @@ export function DeepReflectionTab() {
               {categories.map(c => {
                 const t = tone(c); const Icon = ICONS[c.icon] ?? Sparkles; const on = c.id === catId;
                 const qs = questions.filter(q => q.categoryId === c.id);
-                const done = answeredOn(date, qs);
+                const done = answeredCount(qs);
                 return (
                   <button key={c.id} type="button" data-cat-id={c.id} data-testid={`rf-cat-${c.title}`} onClick={() => setCatId(c.id)} aria-current={on}
                     className="flex min-h-[56px] w-56 shrink-0 items-center gap-3 rounded-2xl border p-2.5 text-left transition-all hover:-translate-y-0.5 hover:shadow-md lg:w-full"
                     style={{ borderColor: on ? t.ink : '#E3EAF0', backgroundColor: on ? t.bg : '#fff', boxShadow: on ? `0 0 0 1px ${t.ink}` : undefined }}>
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: t.bg, color: t.ink }}><Icon className="h-5 w-5" /></span>
                     <span className="min-w-0 flex-1"><span className="block truncate text-sm font-bold text-[#17243D]">{c.title}</span><span className="block truncate text-[11px] text-muted-foreground">{c.subtitle || 'My own category'}</span></span>
-                    <span className="shrink-0 text-right"><span className="block text-xs font-bold" style={{ color: done === qs.length && qs.length ? '#0F8F72' : '#64748B' }}>{done}/{qs.length}</span><span className="block text-[10px] text-muted-foreground">today</span></span>
+                    <span className="shrink-0 text-right"><span className="block text-xs font-bold" style={{ color: done === qs.length && qs.length ? '#0F8F72' : '#64748B' }}>{done}/{qs.length}</span><span className="block text-[10px] text-muted-foreground">answered</span></span>
                   </button>
                 );
               })}
@@ -364,17 +562,8 @@ export function DeepReflectionTab() {
                   </div>
                   {cat.intro && <p className="mt-3 flex items-start gap-2 rounded-xl bg-[#EEF2FF] px-3 py-2.5 text-sm text-[#233B63]"><Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[#B8860B]" /> {cat.intro}</p>}
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-1" data-testid="rf-date">
-                      <button type="button" aria-label="Previous day" onClick={() => setDate(addDays(date, -1))} className="flex h-9 w-9 items-center justify-center rounded-lg border hover:bg-[#F1F5F9]"><ChevronLeft className="h-4 w-4" /></button>
-                      <label className="relative"><span className="sr-only">Date</span>
-                        <input type="date" value={date} max={today} onChange={e => e.target.value && e.target.value <= today && setDate(e.target.value)} className="h-9 rounded-lg border bg-white px-2 text-sm font-semibold text-[#17243D]" />
-                      </label>
-                      <button type="button" aria-label="Next day" disabled={date >= today} onClick={() => setDate(addDays(date, 1))} className="flex h-9 w-9 items-center justify-center rounded-lg border hover:bg-[#F1F5F9] disabled:opacity-40"><ChevronRight className="h-4 w-4" /></button>
-                      {date !== today && <button type="button" onClick={() => setDate(today)} className="ml-1 min-h-[36px] px-2 text-xs font-semibold text-[#176B73] hover:underline">Back to today</button>}
-                    </div>
-                    <p className="text-xs font-semibold text-[#64748B]" data-testid="rf-progress">{answeredOn(date, catQuestions)} of {catQuestions.length} answered{date === today ? ' today' : ` on ${shortDate(date)}`}</p>
+                    <p className="text-xs font-semibold text-[#64748B]" data-testid="rf-progress">{answeredCount(catQuestions)} of {catQuestions.length} answered</p>
                   </div>
-                  {date !== today && <p className="mt-2 rounded-lg bg-[#FDF8EB] px-3 py-1.5 text-xs text-[#B8860B]">You are writing for {niceDate(date)}.</p>}
                 </div>
 
                 {catQuestions.length === 0 ? (
@@ -385,10 +574,10 @@ export function DeepReflectionTab() {
                 ) : (
                   <ul className="space-y-3" data-testid="rf-questions">
                     {catQuestions.map((q, i) => (
-                      <QuestionCard key={q.id} q={q} index={i} saved={answerMap.get(answerKey(q.id, date))} past={pastFor(q.id)} draft={drafts[q.id]}
+                      <QuestionCard key={q.id} q={q} index={i} entries={entriesByQ.get(q.id) ?? []} draft={drafts[q.id]} today={today}
                         saving={savingId === q.id} highlighted={highlight === q.id}
-                        onDraft={p => setDraft(q.id, p)} onSave={() => save(q)} onEdit={() => setQDlg({ edit: q })} onDelete={() => removeQuestion(q)}
-                        onOpenHistory={() => { setHistCat(cat.id); setHistSearch(q.text.slice(0, 20)); setView('history'); }} />
+                        onDraft={p => setDraft(q.id, p)} onSaveNew={() => saveNew(q)} onSaveEntry={saveEntry} onDeleteEntry={removeAnswer}
+                        onEdit={() => setQDlg({ edit: q })} onDelete={() => removeQuestion(q)} />
                     ))}
                   </ul>
                 )}
@@ -436,8 +625,8 @@ export function DeepReflectionTab() {
                         {splitTags(a.tags).map(tag => <span key={tag} className="rounded-full bg-[#EEF2FF] px-2 py-0.5 text-[10px] font-semibold text-[#233B63]">{tag}</span>)}
                       </div>
                       <p className="mt-2 break-words text-sm font-semibold text-[#17243D]">{q.text}</p>
-                      <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#475569]">{a.body}</p>
-                      <button type="button" onClick={() => openQuestion(a.questionId, a.date)} className="mt-2 min-h-[32px] text-xs font-semibold text-[#176B73] hover:underline">Open and edit</button>
+                      <RichView body={a.body} className="mt-1.5" />
+                      <button type="button" onClick={() => openQuestion(a.questionId)} className="mt-2 min-h-[32px] text-xs font-semibold text-[#176B73] hover:underline">Open question</button>
                     </div>
                   </li>
                 );
@@ -483,7 +672,7 @@ export function DeepReflectionTab() {
               <p className="mt-0.5 text-[11px] text-muted-foreground">{insights.neverCount} of {questions.length} questions have never been answered.</p>
               <ul className="mt-3 space-y-2">
                 {insights.waiting.map(({ q, last }) => (
-                  <li key={q.id}><button type="button" onClick={() => openQuestion(q.id, today)} className="flex min-h-[44px] w-full items-center gap-3 rounded-xl border p-2.5 text-left hover:bg-[#F8FAFC]">
+                  <li key={q.id}><button type="button" onClick={() => openQuestion(q.id)} className="flex min-h-[44px] w-full items-center gap-3 rounded-xl border p-2.5 text-left hover:bg-[#F8FAFC]">
                     <span className="min-w-0 flex-1"><span className="line-clamp-2 break-words text-sm font-medium text-[#17243D]">{q.text}</span><span className="block text-[10px] text-muted-foreground">{last ? `last answered ${niceDate(last)}` : 'never answered'}</span></span>
                     <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
                   </button></li>

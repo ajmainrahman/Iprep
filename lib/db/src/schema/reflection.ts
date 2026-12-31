@@ -1,6 +1,6 @@
-import { pgTable, serial, text, integer, timestamp, unique } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, timestamp } from "drizzle-orm/pg-core";
 
-// Deep Reflection: your own categories, your own questions, and one answer per question per day.
+// Deep Reflection: your own categories, your own questions, and each question holds many dated answers.
 export const reflectionCategoriesTable = pgTable("reflection_categories", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull(),
@@ -31,7 +31,7 @@ export const reflectionAnswersTable = pgTable("reflection_answers", {
   tags: text("tags").notNull().default(""), // comma separated
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-}, t => ({ uq: unique("reflection_answers_uq").on(t.userId, t.questionId, t.date) }));
+});
 
 export type ReflectionCategory = typeof reflectionCategoriesTable.$inferSelect;
 export type ReflectionQuestion = typeof reflectionQuestionsTable.$inferSelect;

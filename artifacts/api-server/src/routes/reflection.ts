@@ -45,10 +45,11 @@ function ensureTables(): Promise<void> {
         body text NOT NULL DEFAULT '',
         tags text NOT NULL DEFAULT '',
         created_at timestamptz NOT NULL DEFAULT now(),
-        updated_at timestamptz NOT NULL DEFAULT now(),
-        CONSTRAINT reflection_answers_uq UNIQUE (user_id, question_id, date)
+        updated_at timestamptz NOT NULL DEFAULT now()
       )
     `);
+    // v2: a question can hold many dated answers, so the old one-answer-per-day rule is dropped.
+    await db.execute(sql`ALTER TABLE reflection_answers DROP CONSTRAINT IF EXISTS reflection_answers_uq`);
     await db.execute(sql`CREATE TABLE IF NOT EXISTS reflection_seeded (user_id integer PRIMARY KEY)`);
   })().catch((err: unknown) => {
     tablesReady = null;
@@ -352,36 +353,45 @@ router.delete("/reflection/questions/:id", async (req, res): Promise<void> => {
   res.sendStatus(204);
 });
 
-/* ── answers: one per question per day. Saving an empty answer removes it. ── */
+/* ── answers: each one is a dated entry under its question. ── */
+const cleanTags = (t?: string[]) => Array.from(new Set((t ?? []).map(x => x.replace(/,/g, " ").trim()).filter(Boolean))).join(",");
 const answerSchema = z.object({
   questionId: z.number().int(),
   date: dateStr,
-  body: z.string().max(20000),
+  body: z.string().max(60000),
   tags: z.array(z.string().trim().min(1).max(30)).max(12).optional(),
 });
 
-router.put("/reflection/answers", async (req, res): Promise<void> => {
+router.post("/reflection/answers", async (req, res): Promise<void> => {
   const parsed = answerSchema.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: parsed.error.message }); return; }
   const userId = req.userId!;
   const { questionId, date } = parsed.data;
   const body = parsed.data.body.trim();
-  const tags = Array.from(new Set((parsed.data.tags ?? []).map(t => t.replace(/,/g, " ").trim()).filter(Boolean))).join(",");
+  if (!body) { res.status(400).json({ error: "Write something first." }); return; }
   const [q] = await db.select({ id: reflectionQuestionsTable.id }).from(reflectionQuestionsTable)
     .where(and(eq(reflectionQuestionsTable.id, questionId), eq(reflectionQuestionsTable.userId, userId)));
   if (!q) { res.status(404).json({ error: "Question not found" }); return; }
-  if (!body && !tags) {
-    await db.delete(reflectionAnswersTable).where(and(eq(reflectionAnswersTable.userId, userId), eq(reflectionAnswersTable.questionId, questionId), eq(reflectionAnswersTable.date, date)));
-    res.json({ removed: true, questionId, date });
-    return;
+  const [row] = await db.insert(reflectionAnswersTable).values({ userId, questionId, date, body, tags: cleanTags(parsed.data.tags) }).returning();
+  res.status(201).json(row);
+});
+
+router.put("/reflection/answers/:id", async (req, res): Promise<void> => {
+  const id = parseInt(String(req.params.id), 10);
+  if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
+  const parsed = answerSchema.omit({ questionId: true }).partial().safeParse(req.body);
+  if (!parsed.success) { res.status(400).json({ error: parsed.error.message }); return; }
+  const set: Record<string, unknown> = { updatedAt: new Date() };
+  if (parsed.data.date !== undefined) set.date = parsed.data.date;
+  if (parsed.data.body !== undefined) {
+    const body = parsed.data.body.trim();
+    if (!body) { res.status(400).json({ error: "Write something first." }); return; }
+    set.body = body;
   }
-  const [row] = await db.insert(reflectionAnswersTable)
-    .values({ userId, questionId, date, body, tags })
-    .onConflictDoUpdate({
-      target: [reflectionAnswersTable.userId, reflectionAnswersTable.questionId, reflectionAnswersTable.date],
-      set: { body, tags, updatedAt: new Date() },
-    })
-    .returning();
+  if (parsed.data.tags !== undefined) set.tags = cleanTags(parsed.data.tags);
+  const [row] = await db.update(reflectionAnswersTable).set(set)
+    .where(and(eq(reflectionAnswersTable.id, id), eq(reflectionAnswersTable.userId, req.userId!))).returning();
+  if (!row) { res.status(404).json({ error: "Not found" }); return; }
   res.json(row);
 });
 
