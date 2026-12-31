@@ -1,15 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { DailyReminder } from '@/components/DailyReminder';
-import { Dashboard } from '@/pages/Dashboard';
-import { IELTSAnalytics } from '@/pages/IELTSAnalytics';
-import { ScoreTracker } from '@/pages/ScoreTracker';
-import { StudyLog } from '@/pages/StudyLog';
-import { PracticeTracker } from '@/pages/PracticeTracker';
-import { VocabularyBank } from '@/pages/VocabularyBank';
-import { PlanningCorner } from '@/pages/PlanningCorner';
-import { IELTSJourneyPlanner } from '@/pages/IELTSJourneyPlanner';
-import { FlyNotepad } from '@/pages/FlyNotepad';
-import { HigherStudyPrep } from '@/pages/HigherStudyPrep';
 import { SettingsPanel } from '@/components/SettingsPanel';
 import { Confetti } from '@/components/Confetti';
 import { Toaster } from '@/components/ui/toaster';
@@ -20,7 +10,6 @@ import { api } from '@/lib/api';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import SignInPage from '@/pages/SignInPage';
 import SignUpPage from '@/pages/SignUpPage';
-import { SpellingPractice } from '@/pages/SpellingPractice';
 import {
   type LucideIcon, ArrowLeft, Menu, PanelLeftClose, PanelLeftOpen, LogOut, Plane, BookOpenCheck,
   LayoutDashboard, GraduationCap, BarChart3, Trophy, FileText, NotebookPen,
@@ -31,17 +20,52 @@ import {
 } from 'lucide-react';
 import { Moon as JournalMoon, Brain as SelfBrain } from 'lucide-react';
 import { Sprout as GrowSprout } from 'lucide-react';
-import { GoodHabitsTab } from '@/pages/GoodHabits';
-import { AchievementsTab } from '@/pages/Achievements';
-import { NightJournalTab } from '@/pages/NightJournal';
-import { KnowMyselfTab } from '@/pages/KnowMyself';
-import { DeepReflectionTab } from '@/pages/DeepReflection';
 import { Sparkles as ReflectSparkles } from 'lucide-react';
-import { DailyLifeTab } from '@/pages/DailyLife';
-import { PlannerTab } from '@/pages/planner/Planner';
 import { CalendarCheck as PlannerIcon } from 'lucide-react';
 import { PieChart as LifePie } from 'lucide-react';
 import { Switch, Route, Redirect, useLocation, useParams } from 'wouter';
+
+// Pages load on demand so the first visit downloads far less code.
+const Dashboard = lazy(() => import('@/pages/Dashboard').then(m => ({ default: m.Dashboard })));
+const IELTSAnalytics = lazy(() => import('@/pages/IELTSAnalytics').then(m => ({ default: m.IELTSAnalytics })));
+const ScoreTracker = lazy(() => import('@/pages/ScoreTracker').then(m => ({ default: m.ScoreTracker })));
+const StudyLog = lazy(() => import('@/pages/StudyLog').then(m => ({ default: m.StudyLog })));
+const PracticeTracker = lazy(() => import('@/pages/PracticeTracker').then(m => ({ default: m.PracticeTracker })));
+const VocabularyBank = lazy(() => import('@/pages/VocabularyBank').then(m => ({ default: m.VocabularyBank })));
+const PlanningCorner = lazy(() => import('@/pages/PlanningCorner').then(m => ({ default: m.PlanningCorner })));
+const IELTSJourneyPlanner = lazy(() => import('@/pages/IELTSJourneyPlanner').then(m => ({ default: m.IELTSJourneyPlanner })));
+const FlyNotepad = lazy(() => import('@/pages/FlyNotepad').then(m => ({ default: m.FlyNotepad })));
+const HigherStudyPrep = lazy(() => import('@/pages/HigherStudyPrep').then(m => ({ default: m.HigherStudyPrep })));
+const SpellingPractice = lazy(() => import('@/pages/SpellingPractice').then(m => ({ default: m.SpellingPractice })));
+const GoodHabitsTab = lazy(() => import('@/pages/GoodHabits').then(m => ({ default: m.GoodHabitsTab })));
+const AchievementsTab = lazy(() => import('@/pages/Achievements').then(m => ({ default: m.AchievementsTab })));
+const NightJournalTab = lazy(() => import('@/pages/NightJournal').then(m => ({ default: m.NightJournalTab })));
+const KnowMyselfTab = lazy(() => import('@/pages/KnowMyself').then(m => ({ default: m.KnowMyselfTab })));
+const DeepReflectionTab = lazy(() => import('@/pages/DeepReflection').then(m => ({ default: m.DeepReflectionTab })));
+const DailyLifeTab = lazy(() => import('@/pages/DailyLife').then(m => ({ default: m.DailyLifeTab })));
+const PlannerTab = lazy(() => import('@/pages/planner/Planner').then(m => ({ default: m.PlannerTab })));
+
+// After the first screen is up, quietly fetch the other pages so switching tabs feels instant.
+const prefetchPages = () => {
+  const go = () => {
+    import('@/pages/planner/Planner'); import('@/pages/GoodHabits'); import('@/pages/Dashboard');
+    import('@/pages/HigherStudyPrep'); import('@/pages/DailyLife'); import('@/pages/DeepReflection');
+    import('@/pages/NightJournal'); import('@/pages/KnowMyself'); import('@/pages/Achievements');
+    import('@/pages/IELTSAnalytics'); import('@/pages/ScoreTracker'); import('@/pages/StudyLog');
+  };
+  const w = window as any;
+  if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 2500);
+};
+
+function PageFallback() {
+  return (
+    <div className="space-y-3 animate-pulse" aria-busy="true">
+      <div className="h-8 w-48 rounded-lg bg-muted" />
+      <div className="h-32 rounded-2xl bg-muted" />
+      <div className="grid gap-3 sm:grid-cols-2"><div className="h-40 rounded-2xl bg-muted" /><div className="h-40 rounded-2xl bg-muted" /></div>
+    </div>
+  );
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -118,6 +142,7 @@ function CountdownBadge({
 /* ─── AUTH GATE ─────────────────────────────────────────────────────────── */
 function AuthGate({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
+  React.useEffect(() => { if (user) prefetchPages(); }, [user]);
   if (isLoading) {
     return (
       <div style={{ minHeight: '100vh', background: '#F8FAFC', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -848,12 +873,12 @@ function FlyLayout() {
         />
 
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <div className="max-w-5xl mx-auto">
+          <div className="max-w-5xl mx-auto page-in" key={tab}><Suspense fallback={<PageFallback />}>
             {tab === 'notepad'
               ? <FlyNotepad />
               : <HigherStudyPrep tab={tab} onTabChange={(t) => setTab(t as FlyTab)} />
             }
-          </div>
+          </Suspense></div>
         </main>
       </div>
     </div>
@@ -940,7 +965,7 @@ function StudyLayout() {
         />
 
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <div className="max-w-5xl mx-auto">
+          <div className="max-w-5xl mx-auto page-in" key={tab}><Suspense fallback={<PageFallback />}>
             {tab === 'dashboard' && <Dashboard />}
             {tab === 'analytics' && <IELTSAnalytics />}
             {tab === 'scores'    && <ScoreTracker triggerConfetti={fireConfetti} />}
@@ -950,7 +975,7 @@ function StudyLayout() {
             {tab === 'spelling'  && <SpellingPractice />}
             {tab === 'journey'   && <IELTSJourneyPlanner />}
             {tab === 'planning'  && <PlanningCorner />}
-          </div>
+          </Suspense></div>
         </main>
       </div>
     </div>
@@ -1015,7 +1040,7 @@ function GrowLayout() {
           onOpenMobileNav={() => setMobileNavOpen(true)}
         />
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <div className={tab === 'planner' ? 'max-w-none mx-auto' : 'max-w-5xl mx-auto'}>
+          <div className={(tab === 'planner' ? 'max-w-none mx-auto' : 'max-w-5xl mx-auto') + ' page-in'} key={tab}><Suspense fallback={<PageFallback />}>
             {tab === 'habits'       && <GoodHabitsTab />}
             {tab === 'achievements' && <AchievementsTab />}
             {tab === 'journal'      && <NightJournalTab />}
@@ -1023,7 +1048,7 @@ function GrowLayout() {
             {tab === 'reflection'   && <DeepReflectionTab />}
             {tab === 'life'         && <DailyLifeTab />}
             {tab === 'planner'      && <PlannerTab />}
-          </div>
+          </Suspense></div>
         </main>
       </div>
     </div>

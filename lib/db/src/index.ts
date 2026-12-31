@@ -10,7 +10,7 @@ function createDatabase() {
   if (!url) {
     throw new Error("NEON_DATABASE_URL or DATABASE_URL must be set.");
   }
-  pool ??= new Pool({ connectionString: url });
+  pool ??= new Pool({ connectionString: url, max: 5, idleTimeoutMillis: 30_000, connectionTimeoutMillis: 10_000, keepAlive: true });
   return drizzle(pool, { schema });
 }
 
