@@ -1,4 +1,5 @@
 import React, { useState, lazy, Suspense } from 'react';
+import { SiteName } from '@/components/SiteName';
 import { DailyReminder } from '@/components/DailyReminder';
 import { SettingsPanel } from '@/components/SettingsPanel';
 import { Confetti } from '@/components/Confetti';
@@ -354,8 +355,8 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
 
       <nav className="relative z-20 flex items-center justify-between px-5 sm:px-8 lg:px-12 py-4 bg-white/95 border-b" style={{ borderColor: '#E3EAF0' }}>
         <div className="flex items-center gap-3">
-          <img src="/images/logo-mark.png" alt="Within a Few Weeks" width="34" height="34" className="shrink-0" />
-          <span className="font-bold text-[15px] sm:text-[16px] tracking-tight" style={{ color: '#17243D', fontFamily: 'Manrope, sans-serif' }}>Within a Few Weeks</span>
+          <img src="/images/logo-mark.png" alt="2027.Ajmain" width="34" height="34" className="shrink-0" />
+          <SiteName className="text-[16px] sm:text-[18px]" style={{ color: '#17243D', fontFamily: 'Manrope, sans-serif' }} />
         </div>
         <div className="hidden md:flex items-center gap-8">
           <span className="text-[13px] font-semibold pb-1 border-b-2" style={{ color: '#176B73', borderColor: '#19C7B7' }}>Home</span>
@@ -382,7 +383,7 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
                 Your next chapter, in motion
               </div>
               <h1 className="max-w-[590px] text-white font-bold leading-[1.04] tracking-[-.045em] mb-3" style={{ fontFamily: 'Manrope, sans-serif', fontSize: 'clamp(2rem, 3.6vw, 3.1rem)' }}>
-                Within a Few<br /><span style={{ color: '#A9DCE8' }}>Weeks.</span>
+                <SiteName light className="text-[clamp(2.6rem,6vw,4.4rem)] text-white" />
               </h1>
               <p className="max-w-[480px] text-[13px] sm:text-[14px] leading-6 text-white/75 mb-5">
                 Make the distance between today and your Nordic study goal feel a little smaller. Prepare for IELTS, keep applications moving, and see your progress take shape.
@@ -533,7 +534,7 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
 
       <footer className="mt-auto" style={{ background: '#17243D' }}>
         <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-[10px] font-semibold tracking-[.18em] uppercase text-white/60">Within a Few Weeks <span className="mx-2 text-white/30">·</span> Erasmus <span className="mx-2 text-white/30">·</span> Europe <span className="mx-2 text-white/30">·</span> Beyond</p>
+          <p className="text-[10px] font-semibold tracking-[.18em] uppercase text-white/60">2027.Ajmain <span className="mx-2 text-white/30">·</span> Erasmus <span className="mx-2 text-white/30">·</span> Europe <span className="mx-2 text-white/30">·</span> Beyond</p>
           <div className="flex items-center gap-2.5">
             <a href="#" aria-label="LinkedIn" className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-colors"><Linkedin className="h-4 w-4 text-white" /></a>
             <a href="#" aria-label="YouTube" className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-colors"><Youtube className="h-4 w-4 text-white" /></a>
@@ -859,7 +860,7 @@ function FlyLayout() {
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
         <AppHeader
           title={pageTitle}
-          subtitle="Higher Study · Within a Few Weeks"
+          subtitle="Higher Study · 2027.Ajmain"
           onOpenMobileNav={() => setMobileNavOpen(true)}
           actions={urgentDeadlineCount > 0 ? (
             <button
@@ -959,7 +960,7 @@ function StudyLayout() {
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
         <AppHeader
           title={pageTitle}
-          subtitle="IELTS Journey · Within a Few Weeks"
+          subtitle="IELTS Journey · 2027.Ajmain"
           onOpenMobileNav={() => setMobileNavOpen(true)}
           actions={<SettingsPanel />}
         />
@@ -1036,7 +1037,7 @@ function GrowLayout() {
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
         <AppHeader
           title={pageTitle}
-          subtitle="Personal growth · Within a Few Weeks"
+          subtitle="Personal growth · 2027.Ajmain"
           onOpenMobileNav={() => setMobileNavOpen(true)}
         />
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
