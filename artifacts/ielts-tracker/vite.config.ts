@@ -38,19 +38,6 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
-    rollupOptions: {
-      output: {
-        manualChunks(id: string) {
-          if (!id.includes("node_modules")) return undefined;
-          if (/react-dom|\/react\/|scheduler/.test(id)) return "react";
-          if (id.includes("@tanstack")) return "query";
-          if (id.includes("@radix-ui")) return "radix";
-          if (id.includes("lucide-react")) return "icons";
-          if (id.includes("recharts") || id.includes("d3-")) return "charts";
-          return undefined;
-        },
-      },
-    },
   },
   server: {
     port,
