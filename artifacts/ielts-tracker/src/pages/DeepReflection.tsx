@@ -63,6 +63,16 @@ export function computeStreak(dates: Set<string>, today: string): number {
   return n;
 }
 
+/* Scroll only the box that holds the element. element.scrollIntoView() also scrolls the page itself and the app shell, which pushed the sidebar out of view. */
+function scrollInto(el: Element | null, axis: 'center-y' | 'center-x') {
+  if (!el) return;
+  const box = el.parentElement && axis === 'center-x' ? el.parentElement : el.closest('main');
+  if (!box) return;
+  const e = el.getBoundingClientRect(); const b = box.getBoundingClientRect();
+  if (axis === 'center-y') box.scrollTo({ top: box.scrollTop + (e.top - b.top) - (box.clientHeight - e.height) / 2, behavior: 'smooth' });
+  else box.scrollTo({ left: box.scrollLeft + (e.left - b.left) - (box.clientWidth - e.width) / 2, behavior: 'smooth' });
+}
+
 /* ─── Rich text helpers ────────────────────────────────────────────────── */
 // Answers written in the editor are stored as sanitised HTML behind a marker. Older plain-text answers have no marker and are shown as text.
 const RT = '<!--rt-->';
@@ -124,7 +134,7 @@ function RichEditor({ initialHtml, label, testid, autoFocus, onChange, onSubmit 
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<Partial<Record<Fmt, boolean>>>({});
-  useEffect(() => { if (ref.current) { ref.current.innerHTML = initialHtml; if (autoFocus) ref.current.focus(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (ref.current) { ref.current.innerHTML = initialHtml; if (autoFocus) ref.current.focus({ preventScroll: true }); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const onSel = () => {
       const el = ref.current; const s = window.getSelection();
@@ -143,13 +153,13 @@ function RichEditor({ initialHtml, label, testid, autoFocus, onChange, onSubmit 
     if (!el.textContent?.trim() && !el.querySelector('ul,ol,blockquote,li') && el.innerHTML !== '') el.innerHTML = '';
     onChange(sanitizeHtml(el.innerHTML));
   }
-  function run(cmd: string, value?: string) { ref.current?.focus(); document.execCommand(cmd, false, value); emit(); }
+  function run(cmd: string, value?: string) { ref.current?.focus({ preventScroll: true }); document.execCommand(cmd, false, value); emit(); }
   function toggleBlock(tag: 'h2' | 'blockquote') {
     const cur = String(document.queryCommandValue('formatBlock') || '').toLowerCase();
     run('formatBlock', cur === tag ? '<p>' : `<${tag}>`);
   }
   function link() {
-    ref.current?.focus();
+    ref.current?.focus({ preventScroll: true });
     const sel = window.getSelection();
     if (sel && sel.anchorNode && (sel.anchorNode.nodeType === 1 ? (sel.anchorNode as Element) : sel.anchorNode.parentElement)?.closest('a')) { run('unlink'); return; }
     const raw = window.prompt('Link address (https://…)'); if (!raw) return;
@@ -157,7 +167,7 @@ function RichEditor({ initialHtml, label, testid, autoFocus, onChange, onSubmit 
     run('createLink', url);
   }
   function highlight() {
-    ref.current?.focus();
+    ref.current?.focus({ preventScroll: true });
     const s = window.getSelection(); if (!s || !s.rangeCount) return;
     const node = s.anchorNode && (s.anchorNode.nodeType === 1 ? (s.anchorNode as Element) : s.anchorNode.parentElement);
     const mk = node?.closest('mark');
@@ -183,7 +193,7 @@ function RichEditor({ initialHtml, label, testid, autoFocus, onChange, onSubmit 
     { k: 'ol', icon: ListOrdered, label: 'Numbered list', on: active.ol, fn: () => run('insertOrderedList') },
     { k: 'quote', icon: Quote, label: 'Quote', on: active.quote, fn: () => toggleBlock('blockquote') },
     { k: 'link', icon: Link2, label: 'Add or remove a link', fn: link },
-    { k: 'clear', icon: Eraser, label: 'Clear formatting', fn: () => { ref.current?.focus(); document.execCommand('removeFormat'); document.execCommand('unlink'); document.execCommand('formatBlock', false, '<p>'); emit(); } },
+    { k: 'clear', icon: Eraser, label: 'Clear formatting', fn: () => { ref.current?.focus({ preventScroll: true }); document.execCommand('removeFormat'); document.execCommand('unlink'); document.execCommand('formatBlock', false, '<p>'); emit(); } },
     { k: 'undo', icon: Undo2, label: 'Undo', fn: () => run('undo') },
     { k: 'redo', icon: Redo2, label: 'Redo', fn: () => run('redo') },
   ];
@@ -286,7 +296,7 @@ function QuestionCard({ q, index, entries, draft, today, saving, highlighted, on
 }) {
   const [adding, setAdding] = useState(false);
   const ref = useRef<HTMLLIElement>(null);
-  useEffect(() => { if (highlighted) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, [highlighted]);
+  useEffect(() => { if (highlighted) scrollInto(ref.current, 'center-y'); }, [highlighted]);
   const composing = entries.length === 0 || adding || !!draft;
   const html = draft?.html ?? ''; const tags = draft?.tags ?? []; const date = draft?.date ?? today;
   const canSave = hasText(html);
@@ -363,7 +373,7 @@ export function DeepReflectionTab() {
     if (wantCat !== null) { if (categories.some(c => c.id === wantCat)) { setCatId(wantCat); setWantCat(null); } return; }
     if (categories.length && (catId === null || !categories.some(c => c.id === catId))) setCatId(categories[0].id);
   }, [categories, catId, wantCat]);
-  useEffect(() => { if (catId !== null) document.querySelector(`[data-cat-id="${catId}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest' }); }, [catId]);
+  useEffect(() => { if (catId !== null) scrollInto(document.querySelector(`[data-cat-id="${catId}"]`), 'center-x'); }, [catId]);
   useEffect(() => { if (highlight !== null) { const t = setTimeout(() => setHighlight(null), 2500); return () => clearTimeout(t); } }, [highlight]);
 
   const fail = (err: unknown) => toast({ title: 'Could not save', description: err instanceof Error ? err.message : 'Please try again.', variant: 'destructive' });
