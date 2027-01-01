@@ -18,7 +18,7 @@ import {
   Home, TrendingUp, BookOpen, Target, BookMarked, Compass, CalendarClock,
   ChevronRight, Quote, ClipboardCheck, Clock, Gauge, Headphones, PenLine, FilePlus2,
   Rocket, ArrowUpRight, ListChecks, CircleCheckBig, ChevronDown, Zap, Linkedin, Youtube, Twitter, Leaf, Mountain,
-  SpellCheck, Flame,
+  SpellCheck, Flame, Info,
 } from 'lucide-react';
 import { Moon as JournalMoon, Brain as SelfBrain } from 'lucide-react';
 import { Sprout as GrowSprout } from 'lucide-react';
@@ -171,7 +171,7 @@ const RESOURCE_LINKS: { label: string; href: string; kind?: 'video' | 'doc' }[] 
   { label: 'YouTube playlist', href: '' },
 ];
 
-function ResourcesMenu() {
+function ResourcesMenu({ eyebrow = false }: { eyebrow?: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
@@ -185,9 +185,9 @@ function ResourcesMenu() {
   const links = RESOURCE_LINKS.filter(l => l.href);
   return (
     <div ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen(o => !o)} aria-haspopup="menu" aria-expanded={open} data-testid="button-resources-menu"
-        className="inline-flex items-center gap-1 text-[13px] font-medium pb-1 border-b-2 border-transparent transition-colors hover:text-[#176B73]" style={{ color: open ? '#176B73' : '#64748B' }}>
-        Resources <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
+      <button type="button" onClick={() => setOpen(o => !o)} aria-haspopup="menu" aria-expanded={open} data-testid="button-resources-menu" title="Open resources"
+        className={eyebrow ? 'land-eyebrow land-eyebrow-btn' : 'inline-flex items-center gap-1 text-[13px] font-medium pb-1 border-b-2 border-transparent transition-colors hover:text-[#176B73]'} style={eyebrow ? undefined : { color: open ? '#176B73' : '#64748B' }}>
+        {eyebrow ? 'Nordic study journey' : 'Resources'} <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
         <div role="menu" className="absolute left-0 top-full z-30 mt-2 w-64 rounded-2xl border bg-white p-1.5" style={{ borderColor: '#E3EAF0', boxShadow: '0 12px 32px rgba(23,36,61,.12)' }}>
@@ -207,7 +207,7 @@ function ResourcesMenu() {
   );
 }
 
-function UserMenu({ name, email, initials, onLogout }: { name?: string; email?: string; initials: string; onLogout: () => void }) {
+function UserMenu({ name, email, onLogout }: { name?: string; email?: string; onLogout: () => void }) {
   const [open, setOpen] = useState(false);
   const ref = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
@@ -220,14 +220,13 @@ function UserMenu({ name, email, initials, onLogout }: { name?: string; email?: 
   }, [open]);
   return (
     <div ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen(o => !o)} aria-haspopup="menu" aria-expanded={open} data-testid="button-user-menu"
-        className="flex items-center gap-2.5 rounded-full py-1 pl-3 pr-2 transition-colors hover:bg-[#DDF4F7]" style={{ background: open ? '#DDF4F7' : 'transparent' }}>
-        <span className="hidden sm:block text-[13px] font-medium" style={{ color: '#475569' }}>{name}</span>
-        <span className="flex h-9 w-9 items-center justify-center rounded-full text-[11px] font-bold text-white shrink-0 ring-2 ring-[#DDF4F7]" style={{ background: 'linear-gradient(140deg, #233B63, #176B73)' }}>{initials}</span>
-        <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} style={{ color: '#64748B' }} />
+      <button type="button" onClick={() => setOpen(o => !o)} aria-haspopup="menu" aria-expanded={open} data-testid="button-user-menu" title="Account"
+        className="flex items-center gap-2 rounded-full border border-white/20 bg-white/10 py-1.5 pl-4 pr-2 text-white backdrop-blur-md transition-colors hover:bg-white/20">
+        <span className="hidden sm:block text-[13px] font-semibold tracking-wide">{name}</span>
+        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-white/40 text-white/90"><Info className="h-3.5 w-3.5" /></span>
       </button>
       {open && (
-        <div role="menu" className="user-menu-pop absolute right-0 top-full z-30 mt-2 w-60 rounded-2xl border bg-white p-1.5" style={{ borderColor: '#E3EAF0', boxShadow: '0 12px 32px rgba(23,36,61,.14)' }}>
+        <div role="menu" className="user-menu-pop absolute right-0 top-full z-30 mt-2 w-60 rounded-2xl border bg-white p-1.5" style={{ borderColor: '#E3EAF0', boxShadow: '0 12px 32px rgba(23,36,61,.25)' }}>
           <div className="px-3 py-2.5 border-b" style={{ borderColor: '#EEF2F6' }}>
             <p className="text-[13px] font-semibold truncate" style={{ color: '#233B63' }}>{name}</p>
             {email && <p className="text-[11.5px] truncate" style={{ color: '#94A3B8' }}>{email}</p>}
@@ -299,7 +298,6 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
 
   const examDays = daysUntil((settings as any)?.examDate);
   const streak = calcStreak(studySessions as any[]);
-  const initials = (user?.name || '?').trim().split(/\s+/).slice(0, 2).map((w: string) => w[0]?.toUpperCase()).join('');
 
   const sevenDaysAgo = (() => { const d = new Date(); d.setDate(d.getDate() - 6); return localDateStr(d); })();
   const withinLast7Days = (dateStr: string) => Boolean(dateStr) && dateStr >= sevenDaysAgo;
@@ -401,11 +399,17 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
         .landing-page .land-enter-delay { animation:land-enter 720ms cubic-bezier(.2,.7,.2,1) 100ms both; }
         @keyframes land-enter { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
         /* Premium finish: grain, vignette, hairline gold, refined glass */
-        .landing-page main.land-gradient { position:relative; overflow:hidden; display:flex; align-items:center; min-height:calc(100dvh - 140px); }
+        .landing-page main.land-gradient { position:relative; overflow:hidden; display:flex; align-items:center; min-height:calc(100dvh - 70px); }
         .landing-page main.land-gradient::before { content:""; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.09; mix-blend-mode:overlay; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
         .landing-page main.land-gradient::after { content:""; position:absolute; inset:0; z-index:0; pointer-events:none; background:radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(10,8,14,.55) 100%); }
         .landing-page main.land-gradient > div { position:relative; z-index:1; width:100%; }
         .landing-page .land-eyebrow { display:inline-flex; align-items:center; gap:12px; font-size:11px; font-weight:700; letter-spacing:.32em; text-transform:uppercase; color:#F2C75C; }
+        .landing-page main.land-gradient > div.land-topbar { position:absolute; inset:0 0 auto 0; z-index:20; width:auto; }
+        .landing-page .land-eyebrow-btn { background:none; border:0; padding:4px 0; cursor:pointer; transition:color 200ms; }
+        .landing-page .land-eyebrow-btn:hover { color:#fff; }
+        .landing-page .land-eyebrow-btn svg { width:14px; height:14px; }
+        .landing-page .land-title-btn { background:none; border:0; padding:0; cursor:pointer; text-align:left; transition:transform 250ms ease, filter 250ms; }
+        .landing-page .land-title-btn:hover { transform:translateX(4px); filter:drop-shadow(0 0 18px rgba(245,214,138,.35)); }
         .landing-page .land-eyebrow::before { content:""; width:38px; height:1px; background:linear-gradient(90deg, transparent, #F2C75C); }
         .landing-page .land-tag { font-family:'Cormorant Garamond', Georgia, serif; font-size:clamp(1.5rem,2.3vw,2rem); line-height:1.25; font-weight:500; color:rgba(255,255,255,.92); letter-spacing:.005em; }
         .landing-page .land-tag em { font-style:italic; color:#F5D68A; }
@@ -460,35 +464,16 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
         @media (prefers-reduced-motion: reduce) { .landing-page .land-enter,.landing-page .land-enter-delay,.landing-page .land-orbit::before { animation:none; } .landing-page .land-link { transition:none; } }
       `}</style>
 
-      <nav className="relative z-20 flex items-center justify-between px-5 sm:px-8 lg:px-12 py-4 bg-white/95 border-b" style={{ borderColor: '#E3EAF0' }}>
-        <div className="flex items-center gap-3">
-          <img src="/images/logo-mark.png" alt="2027.Ajmain" width="34" height="34" className="shrink-0" />
-          <SiteName className="text-[16px] sm:text-[18px]" style={{ color: '#17243D', fontFamily: 'Manrope, sans-serif' }} />
-        </div>
-        <div className="hidden md:flex items-center gap-8">
-          <span className="text-[13px] font-semibold pb-1 border-b-2" style={{ color: '#176B73', borderColor: '#19C7B7' }}>Home</span>
-          <button onClick={onFly} className="text-[13px] font-medium pb-1 border-b-2 border-transparent transition-colors hover:text-[#176B73]" style={{ color: '#64748B' }}>Higher Study</button>
-          <button onClick={onStudy} className="text-[13px] font-medium pb-1 border-b-2 border-transparent transition-colors hover:text-[#176B73]" style={{ color: '#64748B' }}>IELTS</button>
-          <button onClick={() => setLocation('/grow')} className="text-[13px] font-medium pb-1 border-b-2 border-transparent transition-colors hover:text-[#176B73]" style={{ color: '#64748B' }}>Growth</button>
-          <ResourcesMenu />
-        </div>
-        <div className="flex items-center gap-2.5 sm:gap-3">
-          <UserMenu name={user?.name} email={(user as any)?.email} initials={initials} onLogout={logout} />
-        </div>
-      </nav>
-
-      <div className="md:hidden flex justify-center gap-8 bg-white border-b border-[#E3EAF0] py-3">
-        <button onClick={onFly} className="text-[13px] font-semibold" style={{ color: '#64748B' }}>Higher Study</button>
-        <button onClick={onStudy} className="text-[13px] font-semibold" style={{ color: '#64748B' }}>IELTS</button>
-        <button onClick={() => setLocation('/grow')} className="text-[13px] font-semibold" style={{ color: '#64748B' }}>Growth</button>
-      </div>
-
       <main className="land-gradient flex-1 w-full px-5 sm:px-8 py-10">
+       <div className="land-topbar flex items-center justify-between px-5 sm:px-8 lg:px-12 py-4">
+        <img src="/images/logo-mark.png" alt="2027.Ajmain" width="38" height="38" className="shrink-0 rounded-xl shadow-lg" />
+        <UserMenu name={user?.name} email={(user as any)?.email} onLogout={logout} />
+       </div>
        <div className="max-w-[1200px] mx-auto flex flex-col gap-10">
         <section className="flex flex-col lg:flex-row lg:items-center gap-8">
           <div className="land-enter lg:w-[36%] flex flex-col items-start gap-6 text-white">
-            <span className="land-eyebrow">Nordic study journey</span>
-            <h1><SiteName light className="text-[clamp(2.6rem,5vw,3.6rem)] text-white" style={{ fontFamily: 'Manrope, sans-serif' }} /></h1>
+            <ResourcesMenu eyebrow />
+            <h1><button type="button" onClick={() => setLocation('/grow')} title="Open Growth" aria-label="2027.Ajmain — open Growth" className="land-title-btn"><SiteName light className="text-[clamp(2.6rem,5vw,3.6rem)] text-white" style={{ fontFamily: 'Manrope, sans-serif' }} /></button></h1>
             <div className="land-rule" />
             <p className="land-tag">One steady step at a time toward your <em>Nordic study goal.</em></p>
             <div className="flex flex-wrap gap-3">
