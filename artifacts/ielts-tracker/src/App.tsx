@@ -350,8 +350,15 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
         .landing-page .land-enter { animation:land-enter 620ms cubic-bezier(.2,.7,.2,1) both; }
         .landing-page .land-enter-delay { animation:land-enter 720ms cubic-bezier(.2,.7,.2,1) 100ms both; }
         @keyframes land-enter { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
-        .landing-page .land-chip { position:absolute; border-radius:999px; animation:land-float 5s ease-in-out infinite; transition:scale 250ms; }
-        .landing-page .land-chip:hover { scale:1.12; }
+        .landing-page .land-chip { padding:9px 18px; border-radius:999px; color:#fff; font-weight:600; font-size:14px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.35); backdrop-filter:blur(10px); animation:land-float 5s ease-in-out infinite; transition:scale 250ms, background-color 250ms; }
+        .landing-page .land-chip:hover { scale:1.1; background:rgba(255,255,255,.26); }
+        .landing-page .land-gradient { background:
+          radial-gradient(40% 38% at 52% 6%, rgba(240,238,244,.75), transparent 100%),
+          radial-gradient(48% 50% at 22% 10%, #8A5A8C, transparent 100%),
+          radial-gradient(45% 55% at 92% 14%, #67627A, transparent 100%),
+          radial-gradient(60% 45% at 70% 45%, #5A4E66, transparent 100%),
+          radial-gradient(70% 55% at 30% 78%, #17141B, transparent 100%),
+          #262129; }
         @keyframes land-float { 50% { transform:translateY(-10px); } }
         @media (prefers-reduced-motion: reduce) { .landing-page .land-chip { animation:none; } }
         @media (prefers-reduced-motion: reduce) { .landing-page .land-enter,.landing-page .land-enter-delay { animation:none; } .landing-page .land-link { transition:none; } }
@@ -376,27 +383,30 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
         </div>
       </nav>
 
-      <main className="flex-1 w-full max-w-[1200px] mx-auto px-5 sm:px-8 py-8 flex flex-col gap-10">
-        <section className="flex flex-col lg:flex-row lg:items-center gap-6">
-          <div className="land-enter lg:w-[34%] flex flex-col items-start gap-6">
-            <h1><SiteName className="text-[clamp(2.6rem,5vw,3.6rem)]" style={{ color: '#14235A', fontFamily: 'Manrope, sans-serif' }} /></h1>
-            <p className="text-[18px] leading-relaxed text-[#5B6685]">One steady step at a time toward your Nordic study goal.</p>
+      <main className="land-gradient flex-1 w-full px-5 sm:px-8 py-10">
+       <div className="max-w-[1200px] mx-auto flex flex-col gap-10">
+        <section className="flex flex-col lg:flex-row lg:items-center gap-8">
+          <div className="land-enter lg:w-[36%] flex flex-col items-start gap-6 text-white">
+            <h1><SiteName light className="text-[clamp(2.6rem,5vw,3.6rem)] text-white" style={{ fontFamily: 'Manrope, sans-serif' }} /></h1>
+            <p className="text-[18px] leading-relaxed text-white/85">One steady step at a time toward your Nordic study goal.</p>
             <div className="flex flex-wrap gap-3">
-              <button onClick={onStudy} className="land-link rounded-full bg-[#14235A] px-7 py-3.5 font-bold text-white">Open study space</button>
-              <button onClick={onFly} className="land-link rounded-full border border-[#C9D1EE] px-7 py-3.5 font-bold text-[#14235A]">Higher study</button>
+              <button onClick={onStudy} className="land-link rounded-full bg-white px-7 py-3.5 font-bold text-[#1E1826]">Open study space</button>
+              <button onClick={onFly} className="land-link rounded-full border border-white/50 px-7 py-3.5 font-bold text-white">Higher study</button>
             </div>
-            <p className="font-bold text-[#14235A]">
+            <p className="font-bold">
               {streak > 0 ? `${streak}-day streak` : 'Start your streak today'}
               {examDays !== null && examDays >= 0 ? `, IELTS ${examDays === 0 ? 'is today' : `in ${fmtDays(examDays)}`}` : ''}
             </p>
           </div>
-          <div className="land-enter-delay relative w-full lg:w-[66%]">
-            <img src="/home/base.webp" alt="Student working on a laptop beside a study dashboard" className="block w-full" style={{ WebkitMaskImage: 'radial-gradient(closest-side, #000 85%, transparent 112%)', maskImage: 'radial-gradient(closest-side, #000 85%, transparent 112%)' }} />
-            {([
-              ['Ajmain', 378, 104, 189], ['Challenges', 213, 198, 216], ['Skills', 187, 309, 171], ['IELTS', 658, 34, 158],
-              ['Product Management', 906, 57, 245], ['Data Science', 1203, 144, 217], ['Research', 1289, 276, 178], ['Finland', 1291, 436, 174],
-            ] as const).map(([name, x, y, w], i) => (
-              <img key={name} src={`/home/chip${i}.webp`} alt={name} className="land-chip" style={{ left: `${x / 15.36}%`, top: `${y / 10.24}%`, width: `${w / 15.36}%`, animationDelay: `-${i * 0.7}s` }} />
+          <div className="land-enter-delay w-full lg:w-[64%] flex flex-col items-center gap-5">
+            {[['AI Researcher', 'Ambitious', 'Computer Vision', 'Collaboration', 'Responsible', 'Husband', 'Thoughtful'], null, ['Patience', 'Overthinker', 'IELTS', 'Financial Stability', 'Photography', 'Travel']].map((row, r) => row ? (
+              <ul key={r} className="flex flex-wrap justify-center gap-3">
+                {row.map((word, i) => (
+                  <li key={word} className="land-chip" style={{ animationDelay: `-${(i + r) * 0.7}s` }}>{word}</li>
+                ))}
+              </ul>
+            ) : (
+              <img key="art" src="/home/base.webp" alt="Student working on a laptop beside a study dashboard" className="block w-full max-w-[640px] rounded-[32px] shadow-2xl" />
             ))}
           </div>
         </section>
@@ -417,9 +427,10 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
             </button>
           ))}
         </section>
+       </div>
       </main>
 
-      <footer className="mt-auto" style={{ background: '#17243D' }}>
+      <footer className="mt-auto" style={{ background: '#17141B' }}>
         <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-[10px] font-semibold tracking-[.18em] uppercase text-white/60">2027.Ajmain <span className="mx-2 text-white/30">·</span> Erasmus <span className="mx-2 text-white/30">·</span> Europe <span className="mx-2 text-white/30">·</span> Beyond</p>
           <div className="flex items-center gap-2.5">
