@@ -37,10 +37,10 @@ function docKind(name: string): Kind {
 }
 
 const KIND_META: Record<Kind, { label: string; hint: string; bg: string; ink: string }> = {
-  SOP:   { label: 'SOP',   hint: 'Statement of Purpose',  bg: '#DDF4F7', ink: '#176B73' },
-  LOM:   { label: 'LOM',   hint: 'Letter of Motivation',  bg: '#F2F0FF', ink: '#6A5CE0' },
+  SOP:   { label: 'SOP',   hint: 'Statement of Purpose',  bg: '#EFE8D8', ink: '#7A6A4F' },
+  LOM:   { label: 'LOM',   hint: 'Letter of Motivation',  bg: '#F1EBDD', ink: '#75664C' },
   LOR:   { label: 'LOR',   hint: 'Letter of Recommendation', bg: '#FDF8EB', ink: '#B8860B' },
-  Other: { label: 'Other', hint: 'CV, transcripts, forms…', bg: '#EEF2F6', ink: '#475569' },
+  Other: { label: 'Other', hint: 'CV, transcripts, forms…', bg: '#EDE6D6', ink: '#475569' },
 };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -244,22 +244,22 @@ export function DocumentTrackingTab() {
       {/* header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.17em] text-[#176B73]">Fly · Document Tracking</p>
-          <h2 className="mt-1 flex items-center gap-2 font-heading text-xl font-bold text-[#17243D]">
-            <ClipboardCheck className="h-5 w-5 text-[#176B73]" /> Document Tracking
+          <p className="text-[10px] font-bold uppercase tracking-[.17em] text-[#7A6A4F]">Fly · Document Tracking</p>
+          <h2 className="mt-1 flex items-center gap-2 font-heading text-xl font-bold text-[#2A241C]">
+            <ClipboardCheck className="h-5 w-5 text-[#7A6A4F]" /> Document Tracking
           </h2>
           <p className="mt-0.5 text-sm text-muted-foreground">Every document you need to write, edit or collect, per university.</p>
         </div>
-        <Button onClick={() => openAdd()} data-testid="button-add-document" className="shrink-0 bg-[#233B63] text-white hover:bg-[#17243D]">
+        <Button onClick={() => openAdd()} data-testid="button-add-document" className="shrink-0 bg-[#3B3226] text-white hover:bg-[#2A241C]">
           <Plus className="mr-1.5 h-4 w-4" /> Add document
         </Button>
       </div>
 
       {/* overall card */}
-      <div data-testid="document-overall-card" className="rounded-3xl p-5 text-white shadow-[0_12px_28px_rgba(23,36,61,.14)] sm:p-6" style={{ background: 'linear-gradient(120deg, #17243D, #233B63, #176B73)' }}>
+      <div data-testid="document-overall-card" className="rounded-3xl p-5 text-white shadow-[0_12px_28px_rgba(23,36,61,.14)] sm:p-6" style={{ background: 'linear-gradient(120deg, #2A241C, #3B3226, #7A6A4F)' }}>
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] lg:items-center">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-[#A9DCE8]">Overall progress</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-[#E4D9C2]">Overall progress</p>
             <div className="mt-2 flex items-end gap-3">
               <span data-testid="text-docs-left" className="font-heading text-5xl font-bold leading-none">{stats.left}</span>
               <span className="pb-1 text-sm text-white/75">document{stats.left === 1 ? '' : 's'} left</span>
@@ -272,7 +272,7 @@ export function DocumentTrackingTab() {
             </div>
             {stats.next && (
               <p className="mt-3 flex items-start gap-1.5 text-xs text-white/75">
-                <CalendarClock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#A9DCE8]" />
+                <CalendarClock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E4D9C2]" />
                 <span>Next up: <span className="font-semibold text-white">{stats.next.document}</span> · {stats.next.universityName}{stats.next.completeIn ? ` · by ${shortDate(stats.next.completeIn)}` : ''}</span>
               </p>
             )}
@@ -297,7 +297,7 @@ export function DocumentTrackingTab() {
         {(stats.overdue > 0 || stats.dueSoon > 0 || stats.waiting > 0) && (
           <div className="mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-3.5 text-xs font-medium">
             {stats.overdue > 0 && <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D95757] px-3 py-1 text-white"><AlertTriangle className="h-3.5 w-3.5" />{stats.overdue} overdue</span>}
-            {stats.dueSoon > 0 && <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F2C75C] px-3 py-1 text-[#17243D]"><Clock className="h-3.5 w-3.5" />{stats.dueSoon} due within 7 days</span>}
+            {stats.dueSoon > 0 && <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F2C75C] px-3 py-1 text-[#2A241C]"><Clock className="h-3.5 w-3.5" />{stats.dueSoon} due within 7 days</span>}
             {stats.waiting > 0 && <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-white"><UserRound className="h-3.5 w-3.5" />{stats.waiting} waiting on someone</span>}
           </div>
         )}
@@ -311,7 +311,7 @@ export function DocumentTrackingTab() {
             type="button"
             onClick={() => setFilter(id)}
             className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-              filter === id ? 'border-[#233B63] bg-[#233B63] text-white' : 'border-[#E3EAF0] bg-white text-muted-foreground hover:border-[#233B63]/40'
+              filter === id ? 'border-[#3B3226] bg-[#3B3226] text-white' : 'border-[#E6DFD0] bg-white text-muted-foreground hover:border-[#3B3226]/40'
             }`}
           >
             {label}
@@ -328,10 +328,10 @@ export function DocumentTrackingTab() {
         <p className="py-10 text-center text-sm text-muted-foreground">Loading…</p>
       ) : rows.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#D9E3E9] bg-white px-6 py-12 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#DDF4F7] text-[#176B73]"><FileText className="h-6 w-6" /></span>
-          <p className="mt-3 font-heading text-base font-bold text-[#17243D]">No documents yet</p>
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EFE8D8] text-[#7A6A4F]"><FileText className="h-6 w-6" /></span>
+          <p className="mt-3 font-heading text-base font-bold text-[#2A241C]">No documents yet</p>
           <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">Add each SOP, LOM, LOR or other document you need for a university, with the date you want it finished and its submission deadline.</p>
-          <Button onClick={() => openAdd()} className="mt-4 bg-[#233B63] text-white hover:bg-[#17243D]"><Plus className="mr-1.5 h-4 w-4" /> Add your first document</Button>
+          <Button onClick={() => openAdd()} className="mt-4 bg-[#3B3226] text-white hover:bg-[#2A241C]"><Plus className="mr-1.5 h-4 w-4" /> Add your first document</Button>
         </div>
       ) : groups.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-[#D9E3E9] bg-white py-10 text-center text-sm text-muted-foreground">Nothing matches this filter.</p>
@@ -340,19 +340,19 @@ export function DocumentTrackingTab() {
           {groups.map(g => {
             const gPct = g.total ? Math.round((g.done / g.total) * 100) : 0;
             return (
-              <section key={norm(g.name)} data-testid={`doc-group-${norm(g.name)}`} className="overflow-hidden rounded-2xl border border-[#E3EAF0] bg-white shadow-[0_8px_30px_rgba(23,36,61,.045)]">
-                <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[#E3EAF0] bg-[#F8FAFC] px-4 py-3">
+              <section key={norm(g.name)} data-testid={`doc-group-${norm(g.name)}`} className="overflow-hidden rounded-2xl border border-[#E6DFD0] bg-white shadow-[0_8px_30px_rgba(23,36,61,.045)]">
+                <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[#E6DFD0] bg-[#F6F3EC] px-4 py-3">
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate font-heading text-sm font-bold text-[#17243D]">{g.name}</h3>
+                    <h3 className="truncate font-heading text-sm font-bold text-[#2A241C]">{g.name}</h3>
                     {g.country && <p className="text-xs text-muted-foreground">{g.country}</p>}
                   </div>
                   <div className="flex items-center gap-2.5">
-                    <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[#E3EAF0]"><div className="h-full rounded-full bg-[#19C7B7]" style={{ width: `${gPct}%` }} /></div>
-                    <span className="text-xs font-semibold text-[#176B73]">{g.done}/{g.total} done</span>
+                    <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[#E6DFD0]"><div className="h-full rounded-full bg-[#19C7B7]" style={{ width: `${gPct}%` }} /></div>
+                    <span className="text-xs font-semibold text-[#7A6A4F]">{g.done}/{g.total} done</span>
                     <button
                       type="button"
                       onClick={() => openAdd({ universityName: g.name, country: g.country || '' })}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#176B73] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#7A6A4F] hover:underline"
                     >
                       <Plus className="h-3.5 w-3.5" /> Add
                     </button>
@@ -363,7 +363,7 @@ export function DocumentTrackingTab() {
                   <span /><span>Document</span><span>Complete in</span><span>Submission deadline</span><span>Dependencies</span><span />
                 </div>
 
-                <ul className="divide-y divide-[#EEF2F6]">
+                <ul className="divide-y divide-[#EDE6D6]">
                   {g.items.map(r => {
                     const kind = docKind(r.document);
                     const km = KIND_META[kind];
@@ -379,27 +379,27 @@ export function DocumentTrackingTab() {
                           onClick={() => toggle(r)}
                           aria-label={r.complete ? 'Mark as not complete' : 'Mark as complete'}
                           aria-pressed={r.complete}
-                          className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full text-[#AAB6C2] transition-colors hover:text-[#176B73] md:mt-0"
+                          className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full text-[#AAB6C2] transition-colors hover:text-[#7A6A4F] md:mt-0"
                         >
                           {r.complete ? <CheckCircle2 className="h-5 w-5 text-[#19C7B7]" /> : <Circle className="h-5 w-5" />}
                         </button>
 
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className={`text-sm font-semibold ${r.complete ? 'text-muted-foreground line-through' : 'text-[#17243D]'}`}>{r.document}</span>
+                            <span className={`text-sm font-semibold ${r.complete ? 'text-muted-foreground line-through' : 'text-[#2A241C]'}`}>{r.document}</span>
                             <span className="rounded-md px-1.5 py-0.5 text-[10px] font-bold" style={{ backgroundColor: km.bg, color: km.ink }}>{km.label}</span>
                           </div>
                         </div>
 
                         <div className="col-start-3 row-start-1 flex items-center gap-1 justify-self-end md:hidden">
-                          <button type="button" onClick={() => openEdit(r)} aria-label="Edit" className="rounded-lg p-1.5 text-muted-foreground hover:bg-[#F1F5F7] hover:text-[#17243D]"><Pencil className="h-3.5 w-3.5" /></button>
+                          <button type="button" onClick={() => openEdit(r)} aria-label="Edit" className="rounded-lg p-1.5 text-muted-foreground hover:bg-[#F1EBDD] hover:text-[#2A241C]"><Pencil className="h-3.5 w-3.5" /></button>
                           <button type="button" onClick={() => remove(r)} aria-label="Delete" className="rounded-lg p-1.5 text-muted-foreground hover:bg-[#FBEEEE] hover:text-[#D95757]"><Trash2 className="h-3.5 w-3.5" /></button>
                         </div>
 
                         <div className="col-span-3 col-start-1 grid grid-cols-2 gap-x-3 gap-y-1.5 pl-11 text-xs md:contents">
                           <div>
                             <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground md:hidden">Complete in</p>
-                            <p className="flex flex-wrap items-center gap-1.5 text-[#17243D]">
+                            <p className="flex flex-wrap items-center gap-1.5 text-[#2A241C]">
                               {shortDate(r.completeIn)}
                               {overdue && <span className="rounded-full bg-[#FBEEEE] px-2 py-0.5 text-[10px] font-semibold text-[#D95757]">Overdue</span>}
                               {soon && <span className="rounded-full bg-[#FDF8EB] px-2 py-0.5 text-[10px] font-semibold text-[#B8860B]">{cd === 0 ? 'Today' : `${cd}d left`}</span>}
@@ -407,7 +407,7 @@ export function DocumentTrackingTab() {
                           </div>
                           <div>
                             <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground md:hidden">Submission deadline</p>
-                            <p className="flex flex-wrap items-center gap-1.5 text-[#17243D]">
+                            <p className="flex flex-wrap items-center gap-1.5 text-[#2A241C]">
                               {shortDate(r.submissionDeadline)}
                               {missed && <span className="rounded-full bg-[#FBEEEE] px-2 py-0.5 text-[10px] font-semibold text-[#D95757]">Passed</span>}
                             </p>
@@ -415,11 +415,11 @@ export function DocumentTrackingTab() {
                           <div className="col-span-2 md:col-span-1">
                             <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground md:hidden">Dependencies</p>
                             {r.dependencies
-                              ? <p className="inline-flex items-center gap-1 text-[#475569]"><UserRound className="h-3 w-3 shrink-0 text-[#7C6CFF]" /><span className="break-words">{r.dependencies}</span></p>
+                              ? <p className="inline-flex items-center gap-1 text-[#475569]"><UserRound className="h-3 w-3 shrink-0 text-[#8C7B5E]" /><span className="break-words">{r.dependencies}</span></p>
                               : <p className="text-muted-foreground">–</p>}
                           </div>
                           <div className="hidden items-center justify-end gap-1 md:flex">
-                            <button type="button" onClick={() => openEdit(r)} aria-label="Edit" className="rounded-lg p-1.5 text-muted-foreground hover:bg-[#F1F5F7] hover:text-[#17243D]"><Pencil className="h-3.5 w-3.5" /></button>
+                            <button type="button" onClick={() => openEdit(r)} aria-label="Edit" className="rounded-lg p-1.5 text-muted-foreground hover:bg-[#F1EBDD] hover:text-[#2A241C]"><Pencil className="h-3.5 w-3.5" /></button>
                             <button type="button" onClick={() => remove(r)} aria-label="Delete" className="rounded-lg p-1.5 text-muted-foreground hover:bg-[#FBEEEE] hover:text-[#D95757]"><Trash2 className="h-3.5 w-3.5" /></button>
                           </div>
                         </div>
@@ -484,8 +484,8 @@ export function DocumentTrackingTab() {
               <Input id="dt-deps" value={form.dependencies} autoComplete="off" placeholder="Who or what you are waiting on, e.g. Asad Sir" onChange={e => setForm(f => ({ ...f, dependencies: e.target.value }))} />
             </div>
 
-            <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#E3EAF0] bg-[#F8FAFC] px-3 py-2.5 text-sm font-medium text-[#17243D]">
-              <input type="checkbox" className="h-4 w-4 accent-[#176B73]" checked={form.complete} onChange={e => setForm(f => ({ ...f, complete: e.target.checked }))} />
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#E6DFD0] bg-[#F6F3EC] px-3 py-2.5 text-sm font-medium text-[#2A241C]">
+              <input type="checkbox" className="h-4 w-4 accent-[#7A6A4F]" checked={form.complete} onChange={e => setForm(f => ({ ...f, complete: e.target.checked }))} />
               Complete
             </label>
 
@@ -494,7 +494,7 @@ export function DocumentTrackingTab() {
               {editId === null && (
                 <Button type="button" variant="outline" disabled={!canSave || saving} onClick={() => save(true)}>Save &amp; add another</Button>
               )}
-              <Button type="submit" disabled={!canSave || saving} className="bg-[#233B63] text-white hover:bg-[#17243D]">
+              <Button type="submit" disabled={!canSave || saving} className="bg-[#3B3226] text-white hover:bg-[#2A241C]">
                 {saving ? 'Saving…' : editId !== null ? 'Save changes' : 'Save'}
               </Button>
             </div>

@@ -24,8 +24,8 @@ interface PlanningNote {
 }
 
 const TYPE_META: Record<NoteType, { label: string; icon: React.FC<{ className?: string }>; color: string; bg: string; chip: string }> = {
-  note:   { label: 'Note',   icon: FileText,   color: 'text-[#176B73] dark:text-[#A9DCE8]', bg: 'bg-[#DDF4F7] border-[#DDF4F7] dark:bg-[#42E6B8]/20 dark:border-[#176B73]', chip: 'bg-white/70 dark:bg-black/20' },
-  plan:   { label: 'Plan',   icon: Target,     color: 'text-[#6A5CE0] dark:text-[#DAD6FF]',   bg: 'bg-[#F2F0FF] border-[#F2F0FF] dark:bg-[#7C6CFF]/20 dark:border-[#6A5CE0]',     chip: 'bg-white/70 dark:bg-black/20' },
+  note:   { label: 'Note',   icon: FileText,   color: 'text-[#7A6A4F] dark:text-[#E4D9C2]', bg: 'bg-[#EFE8D8] border-[#EFE8D8] dark:bg-[#42E6B8]/20 dark:border-[#7A6A4F]', chip: 'bg-white/70 dark:bg-black/20' },
+  plan:   { label: 'Plan',   icon: Target,     color: 'text-[#75664C] dark:text-[#E4D9C2]',   bg: 'bg-[#F1EBDD] border-[#F1EBDD] dark:bg-[#8C7B5E]/20 dark:border-[#75664C]',     chip: 'bg-white/70 dark:bg-black/20' },
   budget: { label: 'Budget', icon: DollarSign, color: 'text-[#B8860B] dark:text-[#F2C75C]',     bg: 'bg-[#FDF8EB] border-[#FDF8EB] dark:bg-[#F2C75C]/20 dark:border-[#B8860B]',       chip: 'bg-white/70 dark:bg-black/20' },
   link:   { label: 'Link',   icon: LinkIcon,   color: 'text-[#D95757] dark:text-[#FBEEEE]',       bg: 'bg-[#FBEEEE] border-[#FBEEEE] dark:bg-[#D95757]/20 dark:border-[#D95757]',           chip: 'bg-white/70 dark:bg-black/20' },
 };

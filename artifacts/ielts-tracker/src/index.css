@@ -247,8 +247,8 @@
   --sidebar-accent: 218 40% 20%;
 }
 
-/* ── STUDY MODE · WARM BEIGE (light theme) ─────────────────────────────── */
-:root:not(.dark) .study-mode {
+/* ── STUDY + FLY · WARM BEIGE (light theme) ─────────────────────────────── */
+:root:not(.dark) :is(.study-mode, .fly-mode) {
   --background: 43 30% 94%;          /* #F6F3EC page */
   --foreground: 30 15% 16%;
   --card: 42 45% 98%;                /* cream */
