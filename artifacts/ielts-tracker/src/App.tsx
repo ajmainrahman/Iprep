@@ -18,7 +18,7 @@ import {
   Home, TrendingUp, BookOpen, Target, BookMarked, Compass, CalendarClock,
   ChevronRight, Quote, ClipboardCheck, Clock, Gauge, Headphones, PenLine, FilePlus2,
   Rocket, ArrowUpRight, ListChecks, CircleCheckBig, ChevronDown, Zap, Linkedin, Youtube, Twitter, Leaf, Mountain,
-  SpellCheck,
+  SpellCheck, Flame,
 } from 'lucide-react';
 import { Moon as JournalMoon, Brain as SelfBrain } from 'lucide-react';
 import { Sprout as GrowSprout } from 'lucide-react';
@@ -166,8 +166,8 @@ function AuthGate({ children }: { children: React.ReactNode }) {
 const RESOURCE_LINKS: { label: string; href: string; kind?: 'video' | 'doc' }[] = [
   { label: 'Updates about Fly', href: 'https://youtube.com/playlist?list=PLb9m3FmRpwa8&si=drHFHb2oD0EQ9IKL' },
   { label: 'Iprep 2027', href: 'https://youtube.com/playlist?list=PLT9y-1EiZd74&si=fDxh75q-X5ha7jGF' },
-  { label: 'LOR - 2027', href: 'https://docs.google.com/document/d/18YQTDLG0vxSzGDUJs5ePc8PKHOZKPyPad4LP4xCCqLs/edit?usp=sharing', kind: 'doc' },
-  { label: 'SOP/LOM - 2027', href: 'https://docs.google.com/document/d/1G2nQMoe6bMsuWlOUqPwvt4WWODUyLg_WezcRmOSWPek/edit?usp=sharing', kind: 'doc' },
+  { label: 'SOP/LOM - 2027', href: 'https://docs.google.com/document/d/18YQTDLG0vxSzGDUJs5ePc8PKHOZKPyPad4LP4xCCqLs/edit?usp=sharing', kind: 'doc' },
+  { label: 'LOR - 2027', href: 'https://docs.google.com/document/d/1G2nQMoe6bMsuWlOUqPwvt4WWODUyLg_WezcRmOSWPek/edit?usp=sharing', kind: 'doc' },
   { label: 'YouTube playlist', href: '' },
 ];
 
@@ -205,6 +205,53 @@ function ResourcesMenu() {
       )}
     </div>
   );
+}
+
+function UserMenu({ name, email, initials, onLogout }: { name?: string; email?: string; initials: string; onLogout: () => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [open]);
+  return (
+    <div ref={ref} className="relative">
+      <button type="button" onClick={() => setOpen(o => !o)} aria-haspopup="menu" aria-expanded={open} data-testid="button-user-menu"
+        className="flex items-center gap-2.5 rounded-full py-1 pl-3 pr-2 transition-colors hover:bg-[#DDF4F7]" style={{ background: open ? '#DDF4F7' : 'transparent' }}>
+        <span className="hidden sm:block text-[13px] font-medium" style={{ color: '#475569' }}>{name}</span>
+        <span className="flex h-9 w-9 items-center justify-center rounded-full text-[11px] font-bold text-white shrink-0 ring-2 ring-[#DDF4F7]" style={{ background: 'linear-gradient(140deg, #233B63, #176B73)' }}>{initials}</span>
+        <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} style={{ color: '#64748B' }} />
+      </button>
+      {open && (
+        <div role="menu" className="user-menu-pop absolute right-0 top-full z-30 mt-2 w-60 rounded-2xl border bg-white p-1.5" style={{ borderColor: '#E3EAF0', boxShadow: '0 12px 32px rgba(23,36,61,.14)' }}>
+          <div className="px-3 py-2.5 border-b" style={{ borderColor: '#EEF2F6' }}>
+            <p className="text-[13px] font-semibold truncate" style={{ color: '#233B63' }}>{name}</p>
+            {email && <p className="text-[11.5px] truncate" style={{ color: '#94A3B8' }}>{email}</p>}
+          </div>
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); onLogout(); }} data-testid="button-sign-out"
+            className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-semibold text-[#D95757] transition-colors hover:bg-[#FBEEEE]">
+            <LogOut className="h-4 w-4" /> Sign out
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function useCountUp(target: number, ms = 1300) {
+  const [v, setV] = useState(0);
+  React.useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setV(target); return; }
+    let raf = 0; const t0 = performance.now();
+    const tick = (t: number) => { const k = Math.min(1, (t - t0) / ms); setV(Math.round(target * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, ms]);
+  return v;
 }
 
 /* ─── LANDING PAGE ──────────────────────────────────────────────────────── */
@@ -290,6 +337,8 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
     ? Math.round((accuracyLogs.reduce((sum, p) => sum + (p.score / p.totalQuestions), 0) / accuracyLogs.length) * 100)
     : null;
 
+  const streakShown = useCountUp(streak);
+  const examShown = useCountUp(examDays !== null && examDays > 0 ? examDays : 0);
   const fmtDays = (d: number) => (d === 0 ? 'Today' : d === 1 ? '1 day' : `${d} days`);
 
   // ── What's Next — built only from real signals; nothing here is fabricated. ──
@@ -368,6 +417,12 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
         .landing-page .land-btn-ghost:hover { background:rgba(255,255,255,.14); border-color:rgba(242,199,92,.7) !important; }
         .landing-page .land-stats { display:flex; align-items:stretch; gap:0; border:1px solid rgba(255,255,255,.16); border-radius:18px; background:linear-gradient(145deg, rgba(255,255,255,.10), rgba(255,255,255,.03)); backdrop-filter:blur(12px); box-shadow:0 14px 40px rgba(0,0,0,.28), 0 1px 0 rgba(255,255,255,.12) inset; }
         .landing-page .land-stat { padding:12px 22px; display:flex; flex-direction:column; gap:2px; }
+        .landing-page .land-stat { animation:land-enter 700ms cubic-bezier(.2,.7,.2,1) both; }
+        .landing-page .land-stat b { display:inline-flex; align-items:baseline; gap:6px; font-variant-numeric:tabular-nums; animation:land-num 3.2s ease-in-out 1.6s infinite; }
+        .landing-page .land-stat b small { font-size:13px; font-weight:700; color:rgba(245,214,138,.8); letter-spacing:.04em; }
+        .landing-page .land-flame { width:18px; height:18px; align-self:center; color:#F5A54A; fill:#F5A54A33; transform-origin:50% 90%; animation:land-flame 1.6s ease-in-out infinite; filter:drop-shadow(0 0 6px rgba(245,165,74,.6)); }
+        @keyframes land-flame { 0%,100% { transform:scale(1) rotate(-3deg); } 50% { transform:scale(1.18) rotate(4deg); } }
+        @keyframes land-num { 0%,100% { text-shadow:0 0 0 rgba(245,214,138,0); } 50% { text-shadow:0 0 18px rgba(245,214,138,.55); } }
         .landing-page .land-stat + .land-stat { border-left:1px solid rgba(255,255,255,.14); }
         .landing-page .land-stat b { font-family:'Manrope',sans-serif; font-size:22px; line-height:1.1; font-weight:800; color:#F5D68A; letter-spacing:-.01em; }
         .landing-page .land-stat span { font-size:10.5px; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:rgba(255,255,255,.62); }
@@ -401,7 +456,7 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
           radial-gradient(70% 55% at 30% 78%, #17141B, transparent 100%),
           #262129; }
         @keyframes land-float { 50% { transform:translateY(-10px); } }
-        @media (prefers-reduced-motion: reduce) { .landing-page .land-chip, .landing-page .land-ring { animation:none; } .landing-page .land-art { translate:none; } }
+        @media (prefers-reduced-motion: reduce) { .landing-page .land-chip, .landing-page .land-ring, .landing-page .land-flame, .landing-page .land-stat, .landing-page .land-stat b { animation:none; } .landing-page .land-art { translate:none; } }
         @media (prefers-reduced-motion: reduce) { .landing-page .land-enter,.landing-page .land-enter-delay,.landing-page .land-orbit::before { animation:none; } .landing-page .land-link { transition:none; } }
       `}</style>
 
@@ -412,17 +467,13 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
         </div>
         <div className="hidden md:flex items-center gap-8">
           <span className="text-[13px] font-semibold pb-1 border-b-2" style={{ color: '#176B73', borderColor: '#19C7B7' }}>Home</span>
-          <ResourcesMenu />
           <button onClick={onFly} className="text-[13px] font-medium pb-1 border-b-2 border-transparent transition-colors hover:text-[#176B73]" style={{ color: '#64748B' }}>Higher Study</button>
           <button onClick={onStudy} className="text-[13px] font-medium pb-1 border-b-2 border-transparent transition-colors hover:text-[#176B73]" style={{ color: '#64748B' }}>IELTS</button>
           <button onClick={() => setLocation('/grow')} className="text-[13px] font-medium pb-1 border-b-2 border-transparent transition-colors hover:text-[#176B73]" style={{ color: '#64748B' }}>Growth</button>
-          <span title="Coming soon" className="text-[13px] font-medium text-slate-400/70 cursor-not-allowed pb-1 border-b-2 border-transparent">Community</span>
+          <ResourcesMenu />
         </div>
         <div className="flex items-center gap-2.5 sm:gap-3">
-          <span className="hidden sm:block text-[13px] font-medium" style={{ color: '#64748B' }}>{user?.name}</span>
-          <span className="flex h-9 w-9 items-center justify-center rounded-full text-[11px] font-bold text-white shrink-0 ring-2 ring-[#DDF4F7]" style={{ background: 'linear-gradient(140deg, #233B63, #176B73)' }}>{initials}</span>
-          <ChevronDown className="hidden sm:block h-3.5 w-3.5" style={{ color: '#64748B' }} />
-          <button onClick={logout} className="text-[12px] sm:text-[13px] font-semibold px-3.5 sm:px-4 py-2 rounded-full transition-opacity hover:opacity-85" style={{ background: '#DDF4F7', color: '#233B63' }}>Sign out</button>
+          <UserMenu name={user?.name} email={(user as any)?.email} initials={initials} onLogout={logout} />
         </div>
       </nav>
 
@@ -445,9 +496,15 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
               <button onClick={onFly} className="land-link land-btn-ghost rounded-full border px-7 py-3.5 font-bold text-white">Higher study</button>
             </div>
             <div className="land-stats">
-              <div className="land-stat"><b>{streak > 0 ? streak : 'Today'}</b><span>{streak > 0 ? 'Day streak' : 'Start your streak'}</span></div>
+              <div className="land-stat" style={{ animationDelay: '.5s' }}>
+                <b>{streak > 0 ? <>{streakShown}<Flame className="land-flame" aria-hidden="true" /></> : 'Today'}</b>
+                <span>{streak > 0 ? 'Day streak' : 'Start your streak'}</span>
+              </div>
               {examDays !== null && examDays >= 0 && (
-                <div className="land-stat"><b>{examDays === 0 ? 'Today' : fmtDays(examDays)}</b><span>{examDays === 0 ? 'IELTS exam' : 'Until IELTS'}</span></div>
+                <div className="land-stat" style={{ animationDelay: '.7s' }}>
+                  <b>{examDays === 0 ? 'Today' : <>{examShown} <small>{examDays === 1 ? 'day' : 'days'}</small></>}</b>
+                  <span>{examDays === 0 ? 'IELTS exam' : 'Until IELTS'}</span>
+                </div>
               )}
             </div>
           </div>

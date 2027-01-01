@@ -403,3 +403,4 @@
 .font-display { font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; font-optical-sizing: auto; letter-spacing: 0; }
 .display-title { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 1.6rem; line-height: 1.05; letter-spacing: 0; }
 .display-sub { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; font-size: 0.95rem; line-height: 1.2; }
+.user-menu-pop { animation: page-in .16s ease-out both; transform-origin: top right; }
