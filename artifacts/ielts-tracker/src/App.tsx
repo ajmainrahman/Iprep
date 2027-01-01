@@ -1,3 +1,4 @@
+import { Bot as KwBot, Brain as KwBrain, Camera as KwCamera, Eye as KwEye, GraduationCap as KwGraduationCap, Heart as KwHeart, Hourglass as KwHourglass, Lightbulb as KwLightbulb, Plane as KwPlane, Rocket as KwRocket, ShieldCheck as KwShieldCheck, Users as KwUsers, Wallet as KwWallet } from 'lucide-react';
 import React, { useState, lazy, Suspense } from 'react';
 import { SiteName } from '@/components/SiteName';
 import { DailyReminder } from '@/components/DailyReminder';
@@ -350,8 +351,17 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
         .landing-page .land-enter { animation:land-enter 620ms cubic-bezier(.2,.7,.2,1) both; }
         .landing-page .land-enter-delay { animation:land-enter 720ms cubic-bezier(.2,.7,.2,1) 100ms both; }
         @keyframes land-enter { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
-        .landing-page .land-chip { padding:9px 18px; border-radius:999px; color:#fff; font-weight:600; font-size:14px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.35); backdrop-filter:blur(10px); animation:land-float 5s ease-in-out infinite; transition:scale 250ms, background-color 250ms; }
-        .landing-page .land-chip:hover { scale:1.1; background:rgba(255,255,255,.26); }
+        .landing-page .land-orbit { position:relative; background:#FCFCFF; border-radius:32px; padding:16px; box-shadow:0 24px 60px rgba(0,0,0,.3); }
+        .landing-page .land-art { display:block; width:100%; }
+        .landing-page .land-words { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+        .landing-page .land-chip { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; padding:8px 14px; border-radius:999px; color:#14235A; font-weight:700; font-size:13px; background:#fff; border:1px solid #E3E8FA; box-shadow:0 8px 20px rgba(60,80,170,.14); animation:land-float 5s ease-in-out infinite; transition:scale 250ms; }
+        .landing-page .land-chip:hover { scale:1.1; }
+        @media (min-width:1024px) {
+          .landing-page .land-orbit { aspect-ratio:13/10; padding:0; }
+          .landing-page .land-art { position:absolute; left:13%; top:17%; width:74%; }
+          .landing-page .land-words { display:block; }
+          .landing-page .land-chip { position:absolute; translate:-50% -50%; }
+        }
         .landing-page .land-gradient { background:
           radial-gradient(40% 38% at 52% 6%, rgba(240,238,244,.75), transparent 100%),
           radial-gradient(48% 50% at 22% 10%, #8A5A8C, transparent 100%),
@@ -398,16 +408,29 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
               {examDays !== null && examDays >= 0 ? `, IELTS ${examDays === 0 ? 'is today' : `in ${fmtDays(examDays)}`}` : ''}
             </p>
           </div>
-          <div className="land-enter-delay w-full lg:w-[64%] flex flex-col items-center gap-5">
-            {[['AI Researcher', 'Ambitious', 'Computer Vision', 'Collaboration', 'Responsible', 'Husband', 'Thoughtful'], null, ['Patience', 'Overthinker', 'IELTS', 'Financial Stability', 'Photography', 'Travel']].map((row, r) => row ? (
-              <ul key={r} className="flex flex-wrap justify-center gap-3">
-                {row.map((word, i) => (
-                  <li key={word} className="land-chip" style={{ animationDelay: `-${(i + r) * 0.7}s` }}>{word}</li>
-                ))}
-              </ul>
-            ) : (
-              <img key="art" src="/home/base.webp" alt="Student working on a laptop beside a study dashboard" className="block w-full max-w-[640px] rounded-[32px] shadow-2xl" />
-            ))}
+          <div className="land-enter-delay land-orbit w-full lg:w-[66%]">
+            <img src="/home/base.webp" alt="Student working on a laptop beside a study dashboard" className="land-art" />
+            <ul className="land-words">
+              {([
+              ['AI Researcher', KwBot, '#3B82F6', 24, 11],
+              ['Computer Vision', KwEye, '#14A8A0', 48, 6],
+              ['Collaboration', KwUsers, '#8B6CF0', 73, 11],
+              ['Ambitious', KwRocket, '#8B6CF0', 12, 24],
+              ['Responsible', KwShieldCheck, '#14A8A0', 87, 24],
+              ['Husband', KwHeart, '#E0587A', 10, 41],
+              ['Thoughtful', KwLightbulb, '#D99A1E', 89, 41],
+              ['Patience', KwHourglass, '#14A8A0', 11, 58],
+              ['Photography', KwCamera, '#3B82F6', 88, 58],
+              ['Overthinker', KwBrain, '#8B6CF0', 14, 76],
+              ['Travel', KwPlane, '#3B82F6', 86, 76],
+              ['IELTS', KwGraduationCap, '#3B82F6', 35, 89],
+              ['Financial Stability', KwWallet, '#14A8A0', 64, 89],
+              ] as const).map(([word, Icon, color, x, y], i) => (
+                <li key={word} className="land-chip" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `-${i * 0.6}s` }}>
+                  <Icon className="h-4 w-4 shrink-0" style={{ color }} />{word}
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
         <section className="grid md:grid-cols-3 gap-6">
