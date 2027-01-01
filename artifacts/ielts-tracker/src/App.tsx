@@ -586,8 +586,8 @@ function AppSidebar<T extends string>({
               <ProductIcon className="w-5 h-5" style={{ color: 'hsl(var(--sidebar-primary))' }} />
             </div>
             <div className="min-w-0">
-              <p className="font-heading font-semibold text-[15px] leading-tight truncate">{productName}</p>
-              <p className="text-[11px] text-sidebar-foreground/60 truncate">{productSubtitle}</p>
+              <p className="display-title truncate" style={{ fontSize: '1.45rem' }}>{productName}</p>
+              <p className="display-sub text-sidebar-foreground/60 truncate" style={{ fontSize: '0.85rem' }}>{productSubtitle}</p>
             </div>
           </div>
         )}
@@ -670,8 +670,8 @@ function MobileNavDrawer<T extends string>({
             <ProductIcon className="w-5 h-5" style={{ color: 'hsl(var(--sidebar-primary))' }} />
           </div>
           <div className="min-w-0">
-            <p className="font-heading font-semibold text-[15px] leading-tight">{productName}</p>
-            <p className="text-[11px] text-sidebar-foreground/60">{productSubtitle}</p>
+            <p className="display-title" style={{ fontSize: '1.45rem' }}>{productName}</p>
+            <p className="display-sub text-sidebar-foreground/60" style={{ fontSize: '0.85rem' }}>{productSubtitle}</p>
           </div>
         </div>
 
@@ -731,8 +731,8 @@ function AppHeader({
             <Menu className="w-[18px] h-[18px]" />
           </button>
           <div className="min-w-0">
-            <h1 className="font-heading font-semibold text-base leading-tight truncate">{title}</h1>
-            <p className="text-xs text-muted-foreground truncate hidden sm:block">{subtitle}</p>
+            <h1 className="display-title truncate">{title}</h1>
+            <p className="display-sub text-muted-foreground truncate hidden sm:block">{subtitle}</p>
           </div>
         </div>
         {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}

@@ -398,3 +398,8 @@
 @keyframes sn-pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
 @keyframes sn-shine { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
 @media (prefers-reduced-motion: reduce) { .sn-digit, .sn-letter, .sn-dot, .site-name::after { animation: none; } }
+
+/* Elegant serif for section titles & subtitles (Fly / Study / Grow) */
+.font-display { font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; font-optical-sizing: auto; letter-spacing: 0; }
+.display-title { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 1.6rem; line-height: 1.05; letter-spacing: 0; }
+.display-sub { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; font-size: 0.95rem; line-height: 1.2; }
