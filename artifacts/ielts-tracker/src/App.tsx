@@ -385,8 +385,10 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
         </div>
         <div className="hidden md:flex items-center gap-8">
           <span className="text-[13px] font-semibold pb-1 border-b-2" style={{ color: '#176B73', borderColor: '#19C7B7' }}>Home</span>
-          <button onClick={onStudy} className="text-[13px] font-medium pb-1 border-b-2 border-transparent transition-colors hover:text-[#176B73]" style={{ color: '#64748B' }}>My Study</button>
           <ResourcesMenu />
+          <button onClick={onFly} className="text-[13px] font-medium pb-1 border-b-2 border-transparent transition-colors hover:text-[#176B73]" style={{ color: '#64748B' }}>Higher Study</button>
+          <button onClick={onStudy} className="text-[13px] font-medium pb-1 border-b-2 border-transparent transition-colors hover:text-[#176B73]" style={{ color: '#64748B' }}>IELTS</button>
+          <button onClick={() => setLocation('/grow')} className="text-[13px] font-medium pb-1 border-b-2 border-transparent transition-colors hover:text-[#176B73]" style={{ color: '#64748B' }}>Growth</button>
           <span title="Coming soon" className="text-[13px] font-medium text-slate-400/70 cursor-not-allowed pb-1 border-b-2 border-transparent">Community</span>
         </div>
         <div className="flex items-center gap-2.5 sm:gap-3">
@@ -396,6 +398,12 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
           <button onClick={logout} className="text-[12px] sm:text-[13px] font-semibold px-3.5 sm:px-4 py-2 rounded-full transition-opacity hover:opacity-85" style={{ background: '#DDF4F7', color: '#233B63' }}>Sign out</button>
         </div>
       </nav>
+
+      <div className="md:hidden flex justify-center gap-8 bg-white border-b border-[#E3EAF0] py-3">
+        <button onClick={onFly} className="text-[13px] font-semibold" style={{ color: '#64748B' }}>Higher Study</button>
+        <button onClick={onStudy} className="text-[13px] font-semibold" style={{ color: '#64748B' }}>IELTS</button>
+        <button onClick={() => setLocation('/grow')} className="text-[13px] font-semibold" style={{ color: '#64748B' }}>Growth</button>
+      </div>
 
       <main className="land-gradient flex-1 w-full px-5 sm:px-8 py-10">
        <div className="max-w-[1200px] mx-auto flex flex-col gap-10">
@@ -436,23 +444,6 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
               ))}
             </ul>
           </div>
-        </section>
-        <section className="grid md:grid-cols-3 gap-6">
-          {[
-            { title: 'Higher study', sub: 'Applications and deadlines', color: '#5C7CFA', go: onFly, stats: [[(applications as any[]).length, 'applications'], [upcomingDeadlineCount, 'due in 30 days']] },
-            { title: 'IELTS', sub: 'Practice and progress', color: '#2BB8B0', go: onStudy, stats: [[currentBand === null ? '-' : currentBand.toFixed(1), 'band'], [practiceThisWeek.length, 'practices this week']] },
-            { title: 'Growth', sub: 'A little better every day', color: '#8B6CF0', go: () => setLocation('/grow'), stats: [[homeAchieved, 'achieved'], [homeNightStreak, 'night streak']] },
-          ].map(c => (
-            <button key={c.title} onClick={c.go} className="land-card land-link flex flex-col gap-5 rounded-3xl bg-white p-7 text-left text-[#14235A]" style={{ borderTop: `4px solid ${c.color}` }}>
-              <span className="text-[22px] font-extrabold">{c.title}</span>
-              <span className="text-[#5B6685]">{c.sub}</span>
-              <span className="flex gap-8">
-                {c.stats.map(([v, l]) => (
-                  <span key={l} className="flex flex-col"><b className="text-[30px]">{v}</b><span className="text-sm text-[#5B6685]">{l}</span></span>
-                ))}
-              </span>
-            </button>
-          ))}
         </section>
        </div>
       </main>
