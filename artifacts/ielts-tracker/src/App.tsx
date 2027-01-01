@@ -351,20 +351,47 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
         .landing-page .land-enter { animation:land-enter 620ms cubic-bezier(.2,.7,.2,1) both; }
         .landing-page .land-enter-delay { animation:land-enter 720ms cubic-bezier(.2,.7,.2,1) 100ms both; }
         @keyframes land-enter { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+        /* Premium finish: grain, vignette, hairline gold, refined glass */
+        .landing-page main.land-gradient { position:relative; overflow:hidden; display:flex; align-items:center; min-height:calc(100dvh - 140px); }
+        .landing-page main.land-gradient::before { content:""; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.09; mix-blend-mode:overlay; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+        .landing-page main.land-gradient::after { content:""; position:absolute; inset:0; z-index:0; pointer-events:none; background:radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(10,8,14,.55) 100%); }
+        .landing-page main.land-gradient > div { position:relative; z-index:1; width:100%; }
+        .landing-page .land-eyebrow { display:inline-flex; align-items:center; gap:12px; font-size:11px; font-weight:700; letter-spacing:.32em; text-transform:uppercase; color:#F2C75C; }
+        .landing-page .land-eyebrow::before { content:""; width:38px; height:1px; background:linear-gradient(90deg, transparent, #F2C75C); }
+        .landing-page .land-tag { font-family:'Cormorant Garamond', Georgia, serif; font-size:clamp(1.5rem,2.3vw,2rem); line-height:1.25; font-weight:500; color:rgba(255,255,255,.92); letter-spacing:.005em; }
+        .landing-page .land-tag em { font-style:italic; color:#F5D68A; }
+        .landing-page .land-rule { width:64px; height:1px; background:linear-gradient(90deg, #F2C75C, transparent); }
+        .landing-page .land-btn-primary { position:relative; overflow:hidden; background:linear-gradient(180deg,#fff,#F3EDE2); color:#1E1826; box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 10px 30px rgba(0,0,0,.35), 0 0 0 1px rgba(242,199,92,.55); letter-spacing:.01em; }
+        .landing-page .land-btn-primary::after { content:""; position:absolute; inset:0; background:linear-gradient(110deg, transparent 35%, rgba(242,199,92,.45) 50%, transparent 65%); transform:translateX(-130%); transition:transform 700ms ease; }
+        .landing-page .land-btn-primary:hover::after { transform:translateX(130%); }
+        .landing-page .land-btn-ghost { background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.35) !important; backdrop-filter:blur(8px); letter-spacing:.01em; }
+        .landing-page .land-btn-ghost:hover { background:rgba(255,255,255,.14); border-color:rgba(242,199,92,.7) !important; }
+        .landing-page .land-stats { display:flex; align-items:stretch; gap:0; border:1px solid rgba(255,255,255,.16); border-radius:18px; background:linear-gradient(145deg, rgba(255,255,255,.10), rgba(255,255,255,.03)); backdrop-filter:blur(12px); box-shadow:0 14px 40px rgba(0,0,0,.28), 0 1px 0 rgba(255,255,255,.12) inset; }
+        .landing-page .land-stat { padding:12px 22px; display:flex; flex-direction:column; gap:2px; }
+        .landing-page .land-stat + .land-stat { border-left:1px solid rgba(255,255,255,.14); }
+        .landing-page .land-stat b { font-family:'Manrope',sans-serif; font-size:22px; line-height:1.1; font-weight:800; color:#F5D68A; letter-spacing:-.01em; }
+        .landing-page .land-stat span { font-size:10.5px; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:rgba(255,255,255,.62); }
         .landing-page .land-orbit { position:relative; isolation:isolate; }
+        .landing-page .land-spot { position:absolute; left:28%; top:18%; width:44%; height:66%; z-index:-1; border-radius:50%; background:radial-gradient(closest-side, rgba(255,236,200,.30), rgba(255,236,200,.08) 55%, transparent); filter:blur(8px); }
+        .landing-page .land-ring { position:absolute; z-index:-1; border-radius:50%; pointer-events:none; }
+        .landing-page .land-ring.r1 { inset:11% 12%; border:1px solid rgba(255,255,255,.20); }
+        .landing-page .land-ring.r2 { inset:2% 3%; border:1px solid rgba(242,199,92,.16); animation:land-spin 90s linear infinite; }
+        .landing-page .land-ring.r2::before { content:""; position:absolute; top:-4px; left:50%; width:8px; height:8px; border-radius:50%; background:#F2C75C; box-shadow:0 0 14px 3px rgba(242,199,92,.65); }
+        .landing-page .land-ring.r3 { inset:20% 21%; border:1px dashed rgba(255,255,255,.12); animation:land-spin 140s linear infinite reverse; }
+        @keyframes land-spin { to { transform:rotate(360deg); } }
         .landing-page .land-orbit::before { content:""; position:absolute; inset:4% 6%; z-index:-1; border-radius:50%; background:radial-gradient(closest-side, rgba(196,170,255,.55), rgba(150,110,190,.22) 60%, transparent); animation:land-glow 7s ease-in-out infinite; }
-        .landing-page .land-orbit::after { content:""; position:absolute; inset:11% 12%; z-index:-1; border-radius:50%; border:1px dashed rgba(255,255,255,.28); }
         @keyframes land-glow { 50% { opacity:.65; transform:scale(1.05); } }
-        .landing-page .land-art { display:block; width:100%; filter:drop-shadow(0 18px 30px rgba(0,0,0,.4)); }
+        .landing-page .land-art { display:block; width:100%; filter:drop-shadow(0 26px 34px rgba(0,0,0,.45)) drop-shadow(0 0 40px rgba(255,220,170,.10)); transition:translate .35s ease-out; translate:calc(var(--px,0) * 10px) calc(var(--py,0) * 6px); }
         .landing-page .land-words { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
-        .landing-page .land-chip { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; padding:8px 14px; border-radius:999px; color:#fff; font-weight:700; font-size:13px; background:rgba(28,22,38,.55); border:1px solid rgba(255,255,255,.28); backdrop-filter:blur(10px); box-shadow:0 8px 24px rgba(0,0,0,.28); animation:land-float 5s ease-in-out infinite; transition:scale 250ms; }
+        .landing-page .land-chip { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; padding:7px 15px 7px 8px; border-radius:999px; color:#fff; font-weight:600; letter-spacing:.015em; font-size:13px; background:linear-gradient(145deg, rgba(255,255,255,.16), rgba(255,255,255,.04)), rgba(28,22,38,.5); border:1px solid rgba(255,255,255,.20); backdrop-filter:blur(14px); box-shadow:0 10px 28px rgba(0,0,0,.30), 0 1px 0 rgba(255,255,255,.22) inset; animation:land-float 5s ease-in-out infinite; transition:scale 250ms, border-color 250ms, translate .35s ease-out; }
+        .landing-page .land-chip .land-ico { display:flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; background:rgba(255,255,255,.10); box-shadow:0 0 0 1px rgba(255,255,255,.12) inset; }
         .landing-page .land-chip svg { filter:brightness(1.4); }
-        .landing-page .land-chip:hover { scale:1.1; }
+        .landing-page .land-chip:hover { scale:1.08; border-color:rgba(242,199,92,.7); }
         @media (min-width:1024px) {
           .landing-page .land-orbit { aspect-ratio:13/10; padding:0; }
           .landing-page .land-art { position:absolute; left:18.5%; top:21%; width:62%; }
           .landing-page .land-words { display:block; }
-          .landing-page .land-chip { position:absolute; translate:-50% -50%; }
+          .landing-page .land-chip { position:absolute; translate:calc(-50% + var(--px,0) * -14px) calc(-50% + var(--py,0) * -9px); }
         }
         .landing-page .land-gradient { background:
           radial-gradient(40% 38% at 52% 6%, rgba(240,238,244,.75), transparent 100%),
@@ -374,7 +401,7 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
           radial-gradient(70% 55% at 30% 78%, #17141B, transparent 100%),
           #262129; }
         @keyframes land-float { 50% { transform:translateY(-10px); } }
-        @media (prefers-reduced-motion: reduce) { .landing-page .land-chip { animation:none; } }
+        @media (prefers-reduced-motion: reduce) { .landing-page .land-chip, .landing-page .land-ring { animation:none; } .landing-page .land-art { translate:none; } }
         @media (prefers-reduced-motion: reduce) { .landing-page .land-enter,.landing-page .land-enter-delay,.landing-page .land-orbit::before { animation:none; } .landing-page .land-link { transition:none; } }
       `}</style>
 
@@ -409,18 +436,25 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
        <div className="max-w-[1200px] mx-auto flex flex-col gap-10">
         <section className="flex flex-col lg:flex-row lg:items-center gap-8">
           <div className="land-enter lg:w-[36%] flex flex-col items-start gap-6 text-white">
+            <span className="land-eyebrow">Nordic study journey</span>
             <h1><SiteName light className="text-[clamp(2.6rem,5vw,3.6rem)] text-white" style={{ fontFamily: 'Manrope, sans-serif' }} /></h1>
-            <p className="text-[18px] leading-relaxed text-white/85">One steady step at a time toward your Nordic study goal.</p>
+            <div className="land-rule" />
+            <p className="land-tag">One steady step at a time toward your <em>Nordic study goal.</em></p>
             <div className="flex flex-wrap gap-3">
-              <button onClick={onStudy} className="land-link rounded-full bg-white px-7 py-3.5 font-bold text-[#1E1826]">Open study space</button>
-              <button onClick={onFly} className="land-link rounded-full border border-white/50 px-7 py-3.5 font-bold text-white">Higher study</button>
+              <button onClick={onStudy} className="land-link land-btn-primary rounded-full px-7 py-3.5 font-bold">Open study space</button>
+              <button onClick={onFly} className="land-link land-btn-ghost rounded-full border px-7 py-3.5 font-bold text-white">Higher study</button>
             </div>
-            <p className="font-bold">
-              {streak > 0 ? `${streak}-day streak` : 'Start your streak today'}
-              {examDays !== null && examDays >= 0 ? `, IELTS ${examDays === 0 ? 'is today' : `in ${fmtDays(examDays)}`}` : ''}
-            </p>
+            <div className="land-stats">
+              <div className="land-stat"><b>{streak > 0 ? streak : 'Today'}</b><span>{streak > 0 ? 'Day streak' : 'Start your streak'}</span></div>
+              {examDays !== null && examDays >= 0 && (
+                <div className="land-stat"><b>{examDays === 0 ? 'Today' : fmtDays(examDays)}</b><span>{examDays === 0 ? 'IELTS exam' : 'Until IELTS'}</span></div>
+              )}
+            </div>
           </div>
-          <div className="land-enter-delay land-orbit w-full lg:w-[66%]">
+          <div className="land-enter-delay land-orbit w-full lg:w-[66%]"
+            onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--px', String(((e.clientX - r.left) / r.width - 0.5) * 2)); e.currentTarget.style.setProperty('--py', String(((e.clientY - r.top) / r.height - 0.5) * 2)); }}
+            onMouseLeave={(e) => { e.currentTarget.style.setProperty('--px', '0'); e.currentTarget.style.setProperty('--py', '0'); }}>
+            <span className="land-spot" aria-hidden="true" /><span className="land-ring r1" aria-hidden="true" /><span className="land-ring r2" aria-hidden="true" /><span className="land-ring r3" aria-hidden="true" />
             <img src="/home/hero-cutout.webp" alt="Student working on a laptop beside a study dashboard" className="land-art" />
             <ul className="land-words">
               {([
@@ -439,7 +473,7 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
               ['Financial Stability', KwWallet, '#14A8A0', 64, 89],
               ] as const).map(([word, Icon, color, x, y], i) => (
                 <li key={word} className="land-chip" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `-${i * 0.6}s` }}>
-                  <Icon className="h-4 w-4 shrink-0" style={{ color }} />{word}
+                  <span className="land-ico"><Icon className="h-3.5 w-3.5 shrink-0" style={{ color }} /></span>{word}
                 </li>
               ))}
             </ul>
