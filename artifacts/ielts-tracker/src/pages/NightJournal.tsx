@@ -4,7 +4,7 @@ import { api } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import { RichText, plainText } from '@/components/RichText';
 import { useToast } from '@/hooks/use-toast';
 import {
   Moon, Flame, CalendarDays, ChevronLeft, ChevronRight, Check, Trash2, BookOpen, Sparkles, Clock, PenLine, Search, Save,
@@ -78,29 +78,24 @@ function DayEditor({ date, today, existing, onSave, onDelete, saving }: {
 
   const isPast = date < today;
   const isFuture = date > today;
-  const words = content.trim() ? content.trim().split(/\s+/).length : 0;
+  const words = plainText(content).trim() ? plainText(content).trim().split(/\s+/).length : 0;
   const empty = !content.trim() && mood === null && !word.trim() && !inNotebook;
 
   return (
-    <section className="rounded-2xl border border-[#E3EAF0] bg-white p-4 shadow-[0_8px_30px_rgba(23,36,61,.045)] sm:p-6" data-testid="journal-editor">
+    <section className="rounded-2xl border border-[#ECE6D9] bg-white p-4 shadow-[0_8px_30px_rgba(23,36,61,.045)] sm:p-6" data-testid="journal-editor">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.17em] text-[#176B73]">{date === today ? 'Tonight' : isFuture ? 'Upcoming day' : 'Catching up'}</p>
-          <h3 className="mt-1 font-heading text-xl font-bold text-[#17243D]" data-testid="journal-date">{longDate(date)}</h3>
+          <p className="text-[10px] font-bold uppercase tracking-[.17em] text-[#8C7B5E]">{date === today ? 'Tonight' : isFuture ? 'Upcoming day' : 'Catching up'}</p>
+          <h3 className="mt-1 font-heading text-xl font-bold text-[#2A2723]" data-testid="journal-date">{longDate(date)}</h3>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {existing?.lateEntry && <span className="rounded-full bg-[#FDF8EB] px-2.5 py-1 text-[11px] font-semibold text-[#B8860B]">Written late</span>}
-          {existing && isWritten(existing) && !dirty && <span className="inline-flex items-center gap-1 rounded-full bg-[#E1FAF3] px-2.5 py-1 text-[11px] font-semibold text-[#0F8F72]"><Check className="h-3 w-3" /> Saved</span>}
+          {existing && isWritten(existing) && !dirty && <span className="inline-flex items-center gap-1 rounded-full bg-[#E7F1EA] px-2.5 py-1 text-[11px] font-semibold text-[#4E9A74]"><Check className="h-3 w-3" /> Saved</span>}
           {dirty && <span className="rounded-full bg-[#FBEEEE] px-2.5 py-1 text-[11px] font-semibold text-[#D95757]">Not saved yet</span>}
         </div>
       </div>
 
-      <Textarea
-        aria-label="Write about your day" value={content} onChange={e => setContent(e.target.value)} maxLength={50000}
-        placeholder={isPast ? 'Write what you remember about this day…' : 'Write down all your thoughts from today…'}
-        rows={12} style={{ minHeight: '16rem' }}
-        className="mt-4 resize-y rounded-xl border-[#E3EAF0] bg-[#FBFDFE] p-4 text-[15px] leading-7 text-[#17243D]"
-      />
+      <RichText value={content} onChange={setContent} placeholder={isPast ? 'Write what you remember about this day…' : 'Write down all your thoughts from today…'} />
       <p className="mt-1.5 text-right text-[11px] text-muted-foreground">{words} {words === 1 ? 'word' : 'words'}</p>
 
       <div className="mt-3 grid gap-4 sm:grid-cols-2">
@@ -110,7 +105,7 @@ function DayEditor({ date, today, existing, onSave, onDelete, saving }: {
             {MOODS.map(m => (
               <button key={m.v} type="button" role="radio" aria-checked={mood === m.v} aria-label={m.label} title={m.label}
                 onClick={() => setMood(mood === m.v ? null : m.v)}
-                className={`flex h-10 w-10 items-center justify-center rounded-xl border text-lg transition-colors ${mood === m.v ? 'border-[#176B73] bg-[#DDF4F7]' : 'border-[#E3EAF0] bg-white hover:bg-[#F8FAFC]'}`}>
+                className={`flex h-10 w-10 items-center justify-center rounded-xl border text-lg transition-colors ${mood === m.v ? 'border-[#8C7B5E] bg-[#F4EFE4]' : 'border-[#ECE6D9] bg-white hover:bg-[#F4EFE4]'}`}>
                 {m.e}
               </button>
             ))}
@@ -122,15 +117,15 @@ function DayEditor({ date, today, existing, onSave, onDelete, saving }: {
         </div>
       </div>
 
-      <label className="mt-4 flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#E3EAF0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm font-medium text-[#17243D]">
-        <input type="checkbox" className="h-4 w-4 accent-[#176B73]" checked={inNotebook} onChange={e => setInNotebook(e.target.checked)} />
-        <BookOpen className="h-4 w-4 text-[#176B73]" />
+      <label className="mt-4 flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#ECE6D9] bg-[#F4EFE4] px-3.5 py-2.5 text-sm font-medium text-[#2A2723]">
+        <input type="checkbox" className="h-4 w-4 accent-[#8C7B5E]" checked={inNotebook} onChange={e => setInNotebook(e.target.checked)} />
+        <BookOpen className="h-4 w-4 text-[#8C7B5E]" />
         I wrote this day in my paper notebook
       </label>
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <Button type="button" disabled={saving || (empty && !existing)} onClick={() => onSave({ content, mood, word: word.trim() || null, inNotebook, lateEntry: !existing && isPast })}
-          className="h-10 px-5 text-white" style={{ background: 'linear-gradient(120deg, #233B63, #176B73)' }}>
+          className="h-10 px-5 text-white" style={{ background: '#8C7B5E' }}>
           <Save className="mr-1.5 h-4 w-4" /> {saving ? 'Saving…' : 'Save entry'}
         </Button>
         {existing && (
@@ -193,7 +188,7 @@ export function NightJournalTab() {
 
   const q = search.trim().toLowerCase();
   const list = useMemo(() => entries
-    .filter(e => isWritten(e) && (!q || e.content.toLowerCase().includes(q) || (e.word ?? '').toLowerCase().includes(q)))
+    .filter(e => isWritten(e) && (!q || plainText(e.content).toLowerCase().includes(q) || (e.word ?? '').toLowerCase().includes(q)))
     .sort((a, b) => b.date.localeCompare(a.date)), [entries, q]);
 
   const echoes = [
@@ -204,25 +199,25 @@ export function NightJournalTab() {
 
   const statCards = [
     { label: 'Night streak', value: `${streaks.current}`, unit: streaks.current === 1 ? 'day' : 'days', icon: Flame, bg: '#FDF8EB', ink: '#B8860B' },
-    { label: 'Best streak', value: `${streaks.best}`, unit: streaks.best === 1 ? 'day' : 'days', icon: Sparkles, bg: '#F2F0FF', ink: '#7C6CFF' },
-    { label: 'This month', value: `${writtenThisMonth}`, unit: writtenThisMonth === 1 ? 'night' : 'nights', icon: CalendarDays, bg: '#DDF4F7', ink: '#176B73' },
-    { label: 'Total entries', value: `${written.size}`, unit: '', icon: PenLine, bg: '#E1FAF3', ink: '#0F8F72' },
+    { label: 'Best streak', value: `${streaks.best}`, unit: streaks.best === 1 ? 'day' : 'days', icon: Sparkles, bg: '#F4EFE4', ink: '#8C7B5E' },
+    { label: 'This month', value: `${writtenThisMonth}`, unit: writtenThisMonth === 1 ? 'night' : 'nights', icon: CalendarDays, bg: '#F4EFE4', ink: '#8C7B5E' },
+    { label: 'Total entries', value: `${written.size}`, unit: '', icon: PenLine, bg: '#E7F1EA', ink: '#4E9A74' },
   ];
 
   return (
-    <div className="space-y-5" data-testid="night-journal">
+    <div className="space-y-5 rounded-[26px] bg-[#F6F3EC] p-3 sm:p-5" data-testid="night-journal">
       <div className="flex flex-wrap items-center gap-4">
-        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#E8EEF6] text-[#233B63] sm:h-20 sm:w-20"><Moon className="h-8 w-8 fill-[#A9DCE8]/50 sm:h-10 sm:w-10" /></span>
+        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#EBE2CF] text-[#2A2723] sm:h-20 sm:w-20"><Moon className="h-8 w-8 fill-[#C4B49A]/50 sm:h-10 sm:w-10" /></span>
         <div>
-          <h2 className="font-heading text-3xl font-bold leading-tight text-[#17243D]">Night Journal</h2>
-          <p className="mt-1 text-sm text-[#475569]">Write down your thoughts before you sleep, and never lose a day.</p>
+          <h2 className="font-heading text-3xl font-bold leading-tight text-[#2A2723]">Night Journal</h2>
+          <p className="mt-1 text-sm text-[#7C766A]">Write down your thoughts before you sleep, and never lose a day.</p>
         </div>
       </div>
 
       {/* missed days alert */}
       {(missed.length > 0 || (!written.has(today) && firstDate !== null)) && (
         <div className="rounded-2xl border border-[#F2C75C]/60 bg-[#FDF8EB] p-4" data-testid="journal-missed">
-          <p className="text-sm font-semibold text-[#17243D]">
+          <p className="text-sm font-semibold text-[#2A2723]">
             {missed.length > 0
               ? `${missed.length} ${missed.length === 1 ? 'day is' : 'days are'} missing from your journal.`
               : 'Tonight is still empty.'}
@@ -234,7 +229,7 @@ export function NightJournalTab() {
               </button>
             ))}
             {!written.has(today) && (
-              <button type="button" onClick={() => setSelected(today)} className="rounded-full bg-[#233B63] px-3 py-1 text-xs font-semibold text-white hover:bg-[#17243D]">Write tonight</button>
+              <button type="button" onClick={() => setSelected(today)} className="rounded-full bg-[#2A2723] px-3 py-1 text-xs font-semibold text-white hover:bg-[#2A2723]">Write tonight</button>
             )}
           </div>
         </div>
@@ -242,10 +237,10 @@ export function NightJournalTab() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {statCards.map(s => (
-          <div key={s.label} className="flex items-center gap-2.5 rounded-2xl border border-[#E3EAF0] bg-white p-3 shadow-[0_8px_30px_rgba(23,36,61,.045)] sm:gap-4 sm:p-4">
+          <div key={s.label} className="flex items-center gap-2.5 rounded-2xl border border-[#ECE6D9] bg-white p-3 shadow-[0_8px_30px_rgba(23,36,61,.045)] sm:gap-4 sm:p-4">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full sm:h-14 sm:w-14" style={{ backgroundColor: s.bg, color: s.ink }}><s.icon className="h-4 w-4 sm:h-6 sm:w-6" /></span>
             <div className="min-w-0">
-              <p className="whitespace-nowrap font-heading text-xl font-bold leading-none text-[#17243D] sm:text-[1.7rem]">{s.value}{s.unit && <span className="ml-1.5 text-sm font-semibold text-[#64748B]">{s.unit}</span>}</p>
+              <p className="whitespace-nowrap font-heading text-xl font-bold leading-none text-[#2A2723] sm:text-[1.7rem]">{s.value}{s.unit && <span className="ml-1.5 text-sm font-semibold text-[#7C766A]">{s.unit}</span>}</p>
               <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{s.label}</p>
             </div>
           </div>
@@ -259,9 +254,9 @@ export function NightJournalTab() {
             : <DayEditor key={selected} date={selected} today={today} existing={byDate.get(selected)} saving={save.isPending}
                 onSave={body => save.mutate({ date: selected, body })} onDelete={() => remove.mutate(selected)} />}
 
-          <section className="rounded-2xl border border-[#E3EAF0] bg-white p-4 shadow-[0_8px_30px_rgba(23,36,61,.045)] sm:p-6" data-testid="journal-list">
+          <section className="rounded-2xl border border-[#ECE6D9] bg-white p-4 shadow-[0_8px_30px_rgba(23,36,61,.045)] sm:p-6" data-testid="journal-list">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="font-heading text-base font-bold text-[#17243D]">Past entries</h3>
+              <h3 className="font-heading text-base font-bold text-[#2A2723]">Past entries</h3>
               <label className="relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input aria-label="Search entries" value={search} onChange={e => { setSearch(e.target.value); setLimit(10); }} placeholder="Search your thoughts…" className="h-9 w-56 pl-9 text-sm" />
@@ -270,39 +265,39 @@ export function NightJournalTab() {
             {list.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">{q ? 'Nothing matches that search.' : 'Your written days will appear here.'}</p>
             ) : (
-              <ul className="mt-3 divide-y divide-[#EEF2F6]">
+              <ul className="mt-3 divide-y divide-[#ECE6D9]">
                 {list.slice(0, limit).map(e => (
                   <li key={e.date}>
-                    <button type="button" onClick={() => { setSelected(e.date); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="flex w-full items-start gap-3 py-3 text-left hover:bg-[#F8FAFC]">
+                    <button type="button" onClick={() => { setSelected(e.date); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="flex w-full items-start gap-3 py-3 text-left hover:bg-[#F4EFE4]">
                       <span className="mt-0.5 w-6 shrink-0 text-center text-lg">{moodEmoji(e.mood) || '📓'}</span>
                       <span className="min-w-0 flex-1">
-                        <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[#17243D]">
+                        <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[#2A2723]">
                           {midDate(e.date)}
-                          {e.word && <span className="rounded-md bg-[#DDF4F7] px-1.5 py-0.5 text-[10px] font-bold text-[#176B73]">{e.word}</span>}
-                          {e.inNotebook && <span className="rounded-md bg-[#F2F0FF] px-1.5 py-0.5 text-[10px] font-bold text-[#6A5CE0]">Paper notebook</span>}
+                          {e.word && <span className="rounded-md bg-[#F4EFE4] px-1.5 py-0.5 text-[10px] font-bold text-[#8C7B5E]">{e.word}</span>}
+                          {e.inNotebook && <span className="rounded-md bg-[#F4EFE4] px-1.5 py-0.5 text-[10px] font-bold text-[#8C7B5E]">Paper notebook</span>}
                           {e.lateEntry && <span className="rounded-md bg-[#FDF8EB] px-1.5 py-0.5 text-[10px] font-bold text-[#B8860B]">Late</span>}
                         </span>
-                        {e.content.trim() && <span className="mt-0.5 line-clamp-2 block break-words text-xs leading-5 text-[#475569]">{e.content}</span>}
+                        {e.content.trim() && <span className="mt-0.5 line-clamp-2 block break-words text-xs leading-5 text-[#7C766A]">{plainText(e.content)}</span>}
                       </span>
                     </button>
                   </li>
                 ))}
               </ul>
             )}
-            {list.length > limit && <button type="button" onClick={() => setLimit(l => l + 10)} className="mt-2 text-xs font-semibold text-[#176B73] hover:underline">Show more</button>}
+            {list.length > limit && <button type="button" onClick={() => setLimit(l => l + 10)} className="mt-2 text-xs font-semibold text-[#8C7B5E] hover:underline">Show more</button>}
           </section>
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-2">
-          <section className="rounded-2xl border border-[#E3EAF0] bg-white p-4 shadow-[0_8px_30px_rgba(23,36,61,.045)]" data-testid="journal-week">
-            <h3 className="mb-3 font-heading text-sm font-bold text-[#17243D]">Last 7 days</h3>
+          <section className="rounded-2xl border border-[#ECE6D9] bg-white p-4 shadow-[0_8px_30px_rgba(23,36,61,.045)]" data-testid="journal-week">
+            <h3 className="mb-3 font-heading text-sm font-bold text-[#2A2723]">Last 7 days</h3>
             <div className="grid grid-cols-7 gap-1.5">
               {last7.map(d => {
                 const w = written.has(d); const isToday = d === today;
                 const miss = !w && !isToday && firstDate !== null && d >= firstDate;
                 return (
                   <button key={d} type="button" onClick={() => setSelected(d)} aria-label={`${longDate(d)}${w ? ', written' : miss ? ', missing' : ''}`}
-                    className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-[10px] font-semibold transition-colors ${selected === d ? 'ring-2 ring-[#176B73]/40' : ''} ${w ? 'border-[#19C7B7]/40 bg-[#E1FAF3] text-[#0F8F72]' : miss ? 'border-[#D95757]/30 bg-[#FBEEEE] text-[#D95757]' : 'border-[#E3EAF0] bg-white text-[#64748B]'}`}>
+                    className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-[10px] font-semibold transition-colors ${selected === d ? 'ring-2 ring-[#8C7B5E]/40' : ''} ${w ? 'border-[#4E9A74]/40 bg-[#E7F1EA] text-[#4E9A74]' : miss ? 'border-[#D95757]/30 bg-[#FBEEEE] text-[#D95757]' : 'border-[#ECE6D9] bg-white text-[#7C766A]'}`}>
                     {shortDay(d).slice(0, 3)}
                     <span className="flex h-5 w-5 items-center justify-center rounded-full text-[11px]">{w ? <Check className="h-3.5 w-3.5" /> : parse(d).getDate()}</span>
                   </button>
@@ -311,11 +306,11 @@ export function NightJournalTab() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-[#E3EAF0] bg-white p-4 shadow-[0_8px_30px_rgba(23,36,61,.045)]" data-testid="journal-calendar">
+          <section className="rounded-2xl border border-[#ECE6D9] bg-white p-4 shadow-[0_8px_30px_rgba(23,36,61,.045)]" data-testid="journal-calendar">
             <div className="mb-3 flex items-center justify-between">
-              <button type="button" aria-label="Previous month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} className="rounded-lg p-1.5 hover:bg-[#F1F5F9]"><ChevronLeft className="h-4 w-4" /></button>
-              <h3 className="font-heading text-sm font-bold text-[#17243D]">{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h3>
-              <button type="button" aria-label="Next month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} className="rounded-lg p-1.5 hover:bg-[#F1F5F9]"><ChevronRight className="h-4 w-4" /></button>
+              <button type="button" aria-label="Previous month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} className="rounded-lg p-1.5 hover:bg-[#F4EFE4]"><ChevronLeft className="h-4 w-4" /></button>
+              <h3 className="font-heading text-sm font-bold text-[#2A2723]">{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h3>
+              <button type="button" aria-label="Next month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} className="rounded-lg p-1.5 hover:bg-[#F4EFE4]"><ChevronRight className="h-4 w-4" /></button>
             </div>
             <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-muted-foreground">
               {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span key={i}>{d}</span>)}
@@ -328,7 +323,7 @@ export function NightJournalTab() {
                 const miss = !w && d < today && firstDate !== null && d >= firstDate;
                 return (
                   <button key={d} type="button" disabled={future} onClick={() => setSelected(d)} aria-label={longDate(d)}
-                    className={`relative flex aspect-square items-center justify-center rounded-lg text-[11px] font-semibold transition-colors disabled:opacity-35 ${selected === d ? 'ring-2 ring-[#176B73]/50' : ''} ${d === today ? 'border border-[#176B73]' : ''} ${w ? 'bg-[#19C7B7] text-white' : miss ? 'bg-[#FBEEEE] text-[#D95757]' : 'bg-[#F4F7FA] text-[#475569]'}`}>
+                    className={`relative flex aspect-square items-center justify-center rounded-lg text-[11px] font-semibold transition-colors disabled:opacity-35 ${selected === d ? 'ring-2 ring-[#8C7B5E]/50' : ''} ${d === today ? 'border border-[#8C7B5E]' : ''} ${w ? 'bg-[#4E9A74] text-white' : miss ? 'bg-[#FBEEEE] text-[#D95757]' : 'bg-[#F4EFE4] text-[#7C766A]'}`}>
                     {parse(d).getDate()}
                     {entry?.lateEntry && <span className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-[#F2C75C]" />}
                   </button>
@@ -336,21 +331,21 @@ export function NightJournalTab() {
               })}
             </div>
             <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-muted-foreground">
-              <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-[#19C7B7]" />Written</span>
+              <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-[#4E9A74]" />Written</span>
               <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-[#FBEEEE] ring-1 ring-[#D95757]/30" />Missing</span>
               <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#F2C75C]" />Written late</span>
             </p>
           </section>
 
           {echoes.length > 0 && (
-            <section className="rounded-2xl border border-[#E3EAF0] bg-white p-4 shadow-[0_8px_30px_rgba(23,36,61,.045)]" data-testid="journal-echoes">
-              <h3 className="mb-2 flex items-center gap-2 font-heading text-sm font-bold text-[#17243D]"><Clock className="h-4 w-4 text-[#176B73]" /> Looking back</h3>
+            <section className="rounded-2xl border border-[#ECE6D9] bg-white p-4 shadow-[0_8px_30px_rgba(23,36,61,.045)]" data-testid="journal-echoes">
+              <h3 className="mb-2 flex items-center gap-2 font-heading text-sm font-bold text-[#2A2723]"><Clock className="h-4 w-4 text-[#8C7B5E]" /> Looking back</h3>
               <ul className="space-y-2">
                 {echoes.map(x => (
                   <li key={x.label}>
-                    <button type="button" onClick={() => setSelected(x.date)} className="w-full rounded-xl bg-[#F8FAFC] p-3 text-left hover:bg-[#EEF3FA]">
-                      <p className="text-[11px] font-bold text-[#176B73]">{x.label}</p>
-                      <p className="mt-0.5 line-clamp-3 break-words text-xs leading-5 text-[#475569]">{x.entry!.content.trim() || 'Written in your paper notebook.'}</p>
+                    <button type="button" onClick={() => setSelected(x.date)} className="w-full rounded-xl bg-[#F4EFE4] p-3 text-left hover:bg-[#EBE2CF]">
+                      <p className="text-[11px] font-bold text-[#8C7B5E]">{x.label}</p>
+                      <p className="mt-0.5 line-clamp-3 break-words text-xs leading-5 text-[#7C766A]">{plainText(x.entry!.content).trim() || 'Written in your paper notebook.'}</p>
                     </button>
                   </li>
                 ))}
