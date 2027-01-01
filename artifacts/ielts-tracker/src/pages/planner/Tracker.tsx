@@ -27,7 +27,7 @@ export function Tracker({ boot, date, setDate }: { boot: Boot; date: string; set
   const hi = days.indexOf(today);
   // week bands over the month: 1–7, 8–14, ...
   const bands = month ? Array.from({ length: Math.ceil(N / 7) }, (_, i) => ({ from: i * 7 + 1, to: Math.min(N, i * 7 + 7) })) : [];
-  const cols = `${month ? 112 : 150}px repeat(${N}, minmax(${month ? 19 : 40}px, 1fr)) ${month ? 96 : 120}px`;
+  const cols = `min(${month ? 200 : 240}px, 48vw) repeat(${N}, minmax(${month ? 19 : 40}px, 1fr)) ${month ? 96 : 120}px`;
   if (isError) return <Card className="p-6 text-sm" style={{ color: C.muted }}>Could not load. Check your connection and refresh.</Card>;
 
   return (
@@ -103,7 +103,7 @@ export function Tracker({ boot, date, setDate }: { boot: Boot; date: string; set
                 return (
                   <div key={h.id} className="grid items-center gap-x-[1px] border-t py-[5px]" style={{ gridTemplateColumns: cols, borderColor: C.line }} data-testid={`habit-${h.id}`}>
                     <div className="sticky left-0 z-10 flex min-w-0 items-center gap-1 self-stretch bg-white pr-1">
-                      <span className="min-w-0 flex-1 truncate text-sm font-bold" style={{ color: C.ink }} title={h.name}>{h.name}</span>
+                      <span className="min-w-0 flex-1 break-words text-sm font-bold leading-snug" style={{ color: C.ink }} title={h.name}>{h.name}</span>
                       <button type="button" aria-label={`Edit ${h.name}`} data-testid={`habit-edit-${h.id}`} onClick={() => setDlg({ habit: h })} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg" style={{ color: C.muted }}><Pencil className="h-3.5 w-3.5" /></button>
                     </div>
                     {days.map(d => {
