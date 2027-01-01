@@ -351,14 +351,18 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
         .landing-page .land-enter { animation:land-enter 620ms cubic-bezier(.2,.7,.2,1) both; }
         .landing-page .land-enter-delay { animation:land-enter 720ms cubic-bezier(.2,.7,.2,1) 100ms both; }
         @keyframes land-enter { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
-        .landing-page .land-orbit { position:relative; background:#FCFCFF; border-radius:32px; padding:16px; box-shadow:0 24px 60px rgba(0,0,0,.3); }
-        .landing-page .land-art { display:block; width:100%; }
+        .landing-page .land-orbit { position:relative; isolation:isolate; }
+        .landing-page .land-orbit::before { content:""; position:absolute; inset:4% 6%; z-index:-1; border-radius:50%; background:radial-gradient(closest-side, rgba(196,170,255,.55), rgba(150,110,190,.22) 60%, transparent); animation:land-glow 7s ease-in-out infinite; }
+        .landing-page .land-orbit::after { content:""; position:absolute; inset:11% 12%; z-index:-1; border-radius:50%; border:1px dashed rgba(255,255,255,.28); }
+        @keyframes land-glow { 50% { opacity:.65; transform:scale(1.05); } }
+        .landing-page .land-art { display:block; width:100%; filter:drop-shadow(0 18px 30px rgba(0,0,0,.4)); }
         .landing-page .land-words { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
-        .landing-page .land-chip { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; padding:8px 14px; border-radius:999px; color:#14235A; font-weight:700; font-size:13px; background:#fff; border:1px solid #E3E8FA; box-shadow:0 8px 20px rgba(60,80,170,.14); animation:land-float 5s ease-in-out infinite; transition:scale 250ms; }
+        .landing-page .land-chip { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; padding:8px 14px; border-radius:999px; color:#fff; font-weight:700; font-size:13px; background:rgba(28,22,38,.55); border:1px solid rgba(255,255,255,.28); backdrop-filter:blur(10px); box-shadow:0 8px 24px rgba(0,0,0,.28); animation:land-float 5s ease-in-out infinite; transition:scale 250ms; }
+        .landing-page .land-chip svg { filter:brightness(1.4); }
         .landing-page .land-chip:hover { scale:1.1; }
         @media (min-width:1024px) {
           .landing-page .land-orbit { aspect-ratio:13/10; padding:0; }
-          .landing-page .land-art { position:absolute; left:13%; top:17%; width:74%; }
+          .landing-page .land-art { position:absolute; left:18.5%; top:21%; width:62%; }
           .landing-page .land-words { display:block; }
           .landing-page .land-chip { position:absolute; translate:-50% -50%; }
         }
@@ -371,7 +375,7 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
           #262129; }
         @keyframes land-float { 50% { transform:translateY(-10px); } }
         @media (prefers-reduced-motion: reduce) { .landing-page .land-chip { animation:none; } }
-        @media (prefers-reduced-motion: reduce) { .landing-page .land-enter,.landing-page .land-enter-delay { animation:none; } .landing-page .land-link { transition:none; } }
+        @media (prefers-reduced-motion: reduce) { .landing-page .land-enter,.landing-page .land-enter-delay,.landing-page .land-orbit::before { animation:none; } .landing-page .land-link { transition:none; } }
       `}</style>
 
       <nav className="relative z-20 flex items-center justify-between px-5 sm:px-8 lg:px-12 py-4 bg-white/95 border-b" style={{ borderColor: '#E3EAF0' }}>
@@ -409,7 +413,7 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
             </p>
           </div>
           <div className="land-enter-delay land-orbit w-full lg:w-[66%]">
-            <img src="/home/base.webp" alt="Student working on a laptop beside a study dashboard" className="land-art" />
+            <img src="/home/hero-cutout.webp" alt="Student working on a laptop beside a study dashboard" className="land-art" />
             <ul className="land-words">
               {([
               ['AI Researcher', KwBot, '#3B82F6', 24, 11],
