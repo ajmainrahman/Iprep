@@ -1,3 +1,4 @@
+import { Sprout as LifeScapeIcon } from 'lucide-react';
 import { Bot as KwBot, Brain as KwBrain, Camera as KwCamera, Eye as KwEye, GraduationCap as KwGraduationCap, Heart as KwHeart, Hourglass as KwHourglass, Lightbulb as KwLightbulb, Plane as KwPlane, Rocket as KwRocket, ShieldCheck as KwShieldCheck, Users as KwUsers, Wallet as KwWallet } from 'lucide-react';
 import React, { useState, lazy, Suspense } from 'react';
 import { SiteName } from '@/components/SiteName';
@@ -41,6 +42,7 @@ const HigherStudyPrep = lazy(() => import('@/pages/HigherStudyPrep').then(m => (
 const SpellingPractice = lazy(() => import('@/pages/SpellingPractice').then(m => ({ default: m.SpellingPractice })));
 const GoodHabitsTab = lazy(() => import('@/pages/GoodHabits').then(m => ({ default: m.GoodHabitsTab })));
 const AchievementsTab = lazy(() => import('@/pages/Achievements').then(m => ({ default: m.AchievementsTab })));
+const LifeScapeTab = lazy(() => import('@/pages/LifeScape').then(m => ({ default: m.LifeScapeTab })));
 const NightJournalTab = lazy(() => import('@/pages/NightJournal').then(m => ({ default: m.NightJournalTab })));
 const KnowMyselfTab = lazy(() => import('@/pages/KnowMyself').then(m => ({ default: m.KnowMyselfTab })));
 const DeepReflectionTab = lazy(() => import('@/pages/DeepReflection').then(m => ({ default: m.DeepReflectionTab })));
@@ -83,7 +85,7 @@ const queryClient = new QueryClient({
 type AppMode  = 'home' | 'fly' | 'study';
 type FlyTab   = 'overview' | 'applications' | 'tests' | 'scholarships' | 'documents' | 'templates' | 'notepad' | 'habits' | 'achievements' | 'journal' | 'myself';
 type StudyTab = 'dashboard' | 'analytics' | 'scores' | 'study' | 'practice' | 'vocab' | 'spelling' | 'planning' | 'journey';
-type GrowTab  = 'planner' | 'habits' | 'achievements' | 'journal' | 'myself' | 'reflection' | 'life';
+type GrowTab  = 'planner' | 'habits' | 'achievements' | 'journal' | 'myself' | 'reflection' | 'life' | 'lifescape';
 
 /* ─── DATE / STREAK HELPERS ─────────────────────────────────────────────── */
 /** YYYY-MM-DD in LOCAL timezone — never use toISOString() for date comparisons */
@@ -562,6 +564,7 @@ const GROW_TABS: NavItem<GrowTab>[] = [
   { id: 'myself',       label: 'Know Myself',   icon: SelfBrain },
   { id: 'reflection',   label: 'Deep Reflection', icon: ReflectSparkles },
   { id: 'life',         label: 'Daily Life',    icon: LifePie },
+  { id: 'lifescape',    label: 'LifeScape',     icon: LifeScapeIcon },
 ];
 
 const STUDY_TABS: NavItem<StudyTab>[] = [
@@ -1035,6 +1038,7 @@ function GrowLayout() {
           <div className={(tab === 'planner' ? 'max-w-none mx-auto' : 'max-w-5xl mx-auto') + ' page-in'} key={tab}><Suspense fallback={<PageFallback />}>
             {tab === 'achievements' && <AchievementsTab />}
             {tab === 'journal'      && <NightJournalTab />}
+            {tab === 'lifescape'    && <LifeScapeTab />}
             {tab === 'myself'       && <KnowMyselfTab />}
             {tab === 'reflection'   && <DeepReflectionTab />}
             {tab === 'life'         && <DailyLifeTab />}
