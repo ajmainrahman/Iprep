@@ -341,7 +341,7 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
   const shownItems = nextItems.slice(0, 4);
 
   return (
-    <div className="landing-page min-h-[100dvh] flex flex-col" style={{ background: '#F8FAFC', color: '#182238' }}>
+    <div className="landing-page min-h-[100dvh] flex flex-col" style={{ background: '#FCFCFF', color: '#182238' }}>
       <style>{`
         .landing-page { --land-ink:#182238; --land-muted:#64748B; --land-border:#E3EAF0; --land-sea:#176B73; }
         .landing-page .land-card { border:1px solid #E3EAF0; box-shadow:0 2px 8px rgba(23,36,61,.035),0 14px 34px rgba(23,36,61,.035); }
@@ -350,6 +350,10 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
         .landing-page .land-enter { animation:land-enter 620ms cubic-bezier(.2,.7,.2,1) both; }
         .landing-page .land-enter-delay { animation:land-enter 720ms cubic-bezier(.2,.7,.2,1) 100ms both; }
         @keyframes land-enter { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+        .landing-page .land-chip { position:absolute; border-radius:999px; animation:land-float 5s ease-in-out infinite; transition:scale 250ms; }
+        .landing-page .land-chip:hover { scale:1.12; }
+        @keyframes land-float { 50% { transform:translateY(-10px); } }
+        @media (prefers-reduced-motion: reduce) { .landing-page .land-chip { animation:none; } }
         @media (prefers-reduced-motion: reduce) { .landing-page .land-enter,.landing-page .land-enter-delay { animation:none; } .landing-page .land-link { transition:none; } }
       `}</style>
 
@@ -372,163 +376,46 @@ function LandingPage({ onFly, onStudy }: { onFly: () => void; onStudy: () => voi
         </div>
       </nav>
 
-      <header className="px-4 sm:px-7 lg:px-10 pt-4 sm:pt-5">
-        <div className="land-enter relative max-w-[1400px] mx-auto overflow-hidden rounded-[26px] sm:rounded-[32px]" style={{ background: 'linear-gradient(116deg, #17243D 0%, #233B63 58%, #176B73 100%)' }}>
-          <div className="absolute -right-20 -top-28 h-80 w-80 rounded-full border border-white/10" />
-          <div className="absolute right-10 top-8 h-64 w-64 rounded-full border border-white/[0.07]" />
-          <div className="relative grid lg:grid-cols-[.95fr_1.05fr] gap-6 lg:gap-8 items-center p-5 sm:p-7 lg:p-8">
-            <div className="relative z-10">
-              <div className="inline-flex items-center gap-2.5 rounded-full px-3 py-1.5 mb-4 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[.16em] text-[#DDF4F7]" style={{ backgroundColor: 'rgba(255,255,255,.09)', border: '1px solid rgba(255,255,255,.15)' }}>
-                <span className="h-1.5 w-1.5 rounded-full bg-[#42E6B8]" />
-                Your next chapter, in motion
-              </div>
-              <h1 className="max-w-[590px] text-white font-bold leading-[1.04] tracking-[-.045em] mb-3" style={{ fontFamily: 'Manrope, sans-serif', fontSize: 'clamp(2rem, 3.6vw, 3.1rem)' }}>
-                <SiteName light className="text-[clamp(2.6rem,6vw,4.4rem)] text-white" />
-              </h1>
-              <p className="max-w-[480px] text-[13px] sm:text-[14px] leading-6 text-white/75 mb-5">
-                Make the distance between today and your Nordic study goal feel a little smaller. Prepare for IELTS, keep applications moving, and see your progress take shape.
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <button onClick={onFly} className="group inline-flex items-center gap-2.5 rounded-full px-5 py-3 text-[13px] font-semibold text-[#17243D] transition-transform hover:-translate-y-0.5" style={{ background: 'linear-gradient(100deg, #19C7B7, #7C6CFF)' }}>
-                  Explore higher study <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </button>
-                <button onClick={onStudy} className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-[13px] font-semibold text-white transition-colors hover:bg-white/15" style={{ border: '1px solid rgba(255,255,255,.32)' }}>
-                  <BookOpen className="h-4 w-4 text-[#A9DCE8]" /> Open study space
-                </button>
-              </div>
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-3 rounded-2xl px-3.5 py-2.5" style={{ background: 'rgba(255,255,255,.09)', border: '1px solid rgba(255,255,255,.13)' }}>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F2C75C]/15"><Zap className="h-4 w-4 text-[#F2C75C]" /></span>
-                  <div><p className="text-[9px] font-semibold uppercase tracking-[.15em] text-white/55">Study streak</p><p className="mt-0.5 text-[15px] font-bold text-white">{streak > 0 ? `${streak} ${streak === 1 ? 'day' : 'days'}` : 'Start today'}</p></div>
-                </div>
-                <button onClick={() => setLocation('/study/scores')} className="flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left transition-colors hover:bg-white/[.14]" style={{ background: 'rgba(255,255,255,.09)', border: '1px solid rgba(255,255,255,.13)' }}>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#A9DCE8]/15"><Target className="h-4 w-4 text-[#A9DCE8]" /></span>
-                  <div><p className="text-[9px] font-semibold uppercase tracking-[.15em] text-white/55">IELTS exam</p><p className="mt-0.5 text-[15px] font-bold text-white">{examDays === null ? 'Not set' : examDays < 0 ? 'Passed' : fmtDays(examDays)}</p></div>
-                </button>
-              </div>
+      <main className="flex-1 w-full max-w-[1200px] mx-auto px-5 sm:px-8 py-8 flex flex-col gap-10">
+        <section className="flex flex-col lg:flex-row lg:items-center gap-6">
+          <div className="land-enter lg:w-[34%] flex flex-col items-start gap-6">
+            <h1><SiteName className="text-[clamp(2.6rem,5vw,3.6rem)]" style={{ color: '#14235A', fontFamily: 'Manrope, sans-serif' }} /></h1>
+            <p className="text-[18px] leading-relaxed text-[#5B6685]">One steady step at a time toward your Nordic study goal.</p>
+            <div className="flex flex-wrap gap-3">
+              <button onClick={onStudy} className="land-link rounded-full bg-[#14235A] px-7 py-3.5 font-bold text-white">Open study space</button>
+              <button onClick={onFly} className="land-link rounded-full border border-[#C9D1EE] px-7 py-3.5 font-bold text-[#14235A]">Higher study</button>
             </div>
-            <div className="land-enter-delay relative min-h-[170px] sm:min-h-[230px] lg:min-h-[290px] overflow-hidden rounded-[22px] sm:rounded-[26px]" style={{ boxShadow: '0 24px 60px rgba(23, 36, 61, .3)', border: '1px solid rgba(255,255,255,.22)' }}>
-              <img src="/images/hero-nordic-no-flags.jpg" alt="A quiet study desk looking across a Nordic fjord town at dusk" className="absolute inset-0 h-full w-full object-cover" />
-              <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(23,36,61,0) 32%, rgba(23,36,61,.68) 100%)' }} />
-              <div className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full px-3 py-2 text-[10px] font-semibold tracking-wide text-white backdrop-blur-sm" style={{ background: 'rgba(23,36,61,.42)', border: '1px solid rgba(255,255,255,.25)' }}>
-                <Mountain className="h-3.5 w-3.5 text-[#A9DCE8]" /> A wider horizon is within reach
-              </div>
-              <div className="absolute bottom-5 left-5 right-5 sm:bottom-7 sm:left-7 sm:right-7 flex items-end justify-between gap-4">
-                <div><p className="text-[10px] font-semibold uppercase tracking-[.18em] text-white/70">One steady step at a time</p><p className="mt-1 text-[19px] sm:text-[23px] font-semibold tracking-tight text-white" style={{ fontFamily: 'Manrope, sans-serif' }}>Your future has a place.</p></div>
-                <span className="hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm"><ArrowUpRight className="h-5 w-5" /></span>
-              </div>
-            </div>
+            <p className="font-bold text-[#14235A]">
+              {streak > 0 ? `${streak}-day streak` : 'Start your streak today'}
+              {examDays !== null && examDays >= 0 ? `, IELTS ${examDays === 0 ? 'is today' : `in ${fmtDays(examDays)}`}` : ''}
+            </p>
           </div>
-        </div>
-      </header>
-
-      <main className="flex-1 px-4 sm:px-7 lg:px-10">
-        <section className="relative z-10 max-w-[1360px] mx-auto -mt-1 sm:-mt-3">
-          <div className="land-card flex flex-col lg:flex-row lg:items-center gap-4 rounded-2xl sm:rounded-[22px] bg-white px-5 sm:px-7 py-5">
-            <div className="flex items-center gap-3 shrink-0">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ background: '#DDF4F7', color: '#176B73' }}><Zap className="h-4.5 w-4.5" /></span>
-              <div><p className="text-[13px] font-bold" style={{ color: '#17243D' }}>A good next step</p><p className="text-[11px]" style={{ color: '#64748B' }}>Pick up where you left off</p></div>
-            </div>
-            <div className="hidden lg:block h-10 w-px bg-[#E3EAF0] mx-1" />
-            <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-2 flex-1">
-              <button onClick={() => setLocation('/fly/applications')} className="land-link flex items-center gap-2.5 rounded-xl border border-transparent px-3 py-2.5 text-left hover:border-[#E3EAF0] hover:bg-[#F8FAFC]">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FBEEEE] text-[#D95757]"><FileText className="h-4 w-4" /></span><span className="text-[12px] font-semibold text-[#233B63]">Applications</span><ChevronRight className="ml-auto h-3.5 w-3.5 text-[#94A3B8]" />
-              </button>
-              <button onClick={() => setLocation('/study/study')} className="land-link flex items-center gap-2.5 rounded-xl border border-transparent px-3 py-2.5 text-left hover:border-[#E3EAF0] hover:bg-[#F8FAFC]">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#DDF4F7] text-[#176B73]"><BookOpen className="h-4 w-4" /></span><span className="text-[12px] font-semibold text-[#233B63]">Log study</span><ChevronRight className="ml-auto h-3.5 w-3.5 text-[#94A3B8]" />
-              </button>
-              <button onClick={() => setLocation('/study/practice')} className="land-link flex items-center gap-2.5 rounded-xl border border-transparent px-3 py-2.5 text-left hover:border-[#E3EAF0] hover:bg-[#F8FAFC]">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FBEEEE] text-[#D95757]"><Target className="h-4 w-4" /></span><span className="text-[12px] font-semibold text-[#233B63]">Practice</span><ChevronRight className="ml-auto h-3.5 w-3.5 text-[#94A3B8]" />
-              </button>
-              <button onClick={() => setLocation('/study/vocab')} className="land-link flex items-center gap-2.5 rounded-xl border border-transparent px-3 py-2.5 text-left hover:border-[#E3EAF0] hover:bg-[#F8FAFC]">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F2F0FF] text-[#7C6CFF]"><BookMarked className="h-4 w-4" /></span><span className="text-[12px] font-semibold text-[#233B63]">Vocabulary</span><ChevronRight className="ml-auto h-3.5 w-3.5 text-[#94A3B8]" />
-              </button>
-              <button onClick={() => setLocation('/study/planning')} className="land-link flex items-center gap-2.5 rounded-xl border border-transparent px-3 py-2.5 text-left hover:border-[#E3EAF0] hover:bg-[#F8FAFC]">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FDF8EB] text-[#B8860B]"><CalendarClock className="h-4 w-4" /></span><span className="text-[12px] font-semibold text-[#233B63]">Planning</span><ChevronRight className="ml-auto h-3.5 w-3.5 text-[#94A3B8]" />
-              </button>
-            </div>
+          <div className="land-enter-delay relative w-full lg:w-[66%]">
+            <img src="/home/base.webp" alt="Student working on a laptop beside a study dashboard" className="block w-full" style={{ WebkitMaskImage: 'radial-gradient(closest-side, #000 85%, transparent 112%)', maskImage: 'radial-gradient(closest-side, #000 85%, transparent 112%)' }} />
+            {([
+              ['Ajmain', 378, 104, 189], ['Challenges', 213, 198, 216], ['Skills', 187, 309, 171], ['IELTS', 658, 34, 158],
+              ['Product Management', 906, 57, 245], ['Data Science', 1203, 144, 217], ['Research', 1289, 276, 178], ['Finland', 1291, 436, 174],
+            ] as const).map(([name, x, y, w], i) => (
+              <img key={name} src={`/home/chip${i}.webp`} alt={name} className="land-chip" style={{ left: `${x / 15.36}%`, top: `${y / 10.24}%`, width: `${w / 15.36}%`, animationDelay: `-${i * 0.7}s` }} />
+            ))}
           </div>
         </section>
-
-        <section className="max-w-[1360px] mx-auto pt-10 sm:pt-12 pb-8">
-          <DailyReminder className="mb-6" />
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5 sm:mb-6">
-            <div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#176B73] mb-2">Your workspace</p><h2 className="text-[23px] sm:text-[27px] font-bold tracking-[-.03em]" style={{ color: '#17243D', fontFamily: 'Manrope, sans-serif' }}>Three paths. One bright direction.</h2></div>
-            <p className="max-w-md text-[12px] leading-5" style={{ color: '#64748B' }}>Build your English confidence while making the practical pieces of studying abroad easier to see.</p>
-          </div>
-          {showJournalBanner && (
-            <button onClick={() => setLocation('/grow/journal')} className="land-card land-link mb-4 flex w-full items-center gap-3 rounded-[22px] border border-[#F2C75C]/60 bg-[#FDF8EB] px-4 py-3 text-left sm:px-5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#233B63]"><JournalMoon className="h-5 w-5" /></span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[13px] font-bold text-[#17243D]">{homeJournalMissed.length > 0 ? `Your journal is missing ${homeJournalMissed.length} ${homeJournalMissed.length === 1 ? 'day' : 'days'}` : 'Tonight is still empty'}</span>
-                <span className="block text-[11px] text-[#64748B]">{homeJournalMissed.length > 0 ? 'Open the Night Journal and write them while you remember.' : 'Write your thoughts before you sleep.'}</span>
+        <section className="grid md:grid-cols-3 gap-6">
+          {[
+            { title: 'Higher study', sub: 'Applications and deadlines', color: '#5C7CFA', go: onFly, stats: [[(applications as any[]).length, 'applications'], [upcomingDeadlineCount, 'due in 30 days']] },
+            { title: 'IELTS', sub: 'Practice and progress', color: '#2BB8B0', go: onStudy, stats: [[currentBand === null ? '-' : currentBand.toFixed(1), 'band'], [practiceThisWeek.length, 'practices this week']] },
+            { title: 'Growth', sub: 'A little better every day', color: '#8B6CF0', go: () => setLocation('/grow'), stats: [[homeAchieved, 'achieved'], [homeNightStreak, 'night streak']] },
+          ].map(c => (
+            <button key={c.title} onClick={c.go} className="land-card land-link flex flex-col gap-5 rounded-3xl bg-white p-7 text-left text-[#14235A]" style={{ borderTop: `4px solid ${c.color}` }}>
+              <span className="text-[22px] font-extrabold">{c.title}</span>
+              <span className="text-[#5B6685]">{c.sub}</span>
+              <span className="flex gap-8">
+                {c.stats.map(([v, l]) => (
+                  <span key={l} className="flex flex-col"><b className="text-[30px]">{v}</b><span className="text-sm text-[#5B6685]">{l}</span></span>
+                ))}
               </span>
-              <span className="shrink-0 rounded-full bg-[#233B63] px-3.5 py-1.5 text-[11px] font-semibold text-white">Write now</span>
             </button>
-          )}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            <button onClick={onFly} className="land-card land-link group relative overflow-hidden rounded-[22px] bg-white p-5 sm:p-6 text-left">
-              <div className="absolute top-0 left-0 h-1 w-full" style={{ background: 'linear-gradient(90deg,#D95757,#F2C75C)' }} />
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#FBEEEE] text-[#D95757]"><Plane className="h-5 w-5" /></span><div><p className="text-[10px] font-semibold uppercase tracking-[.15em] text-[#64748B]">Fly · Higher study</p><h3 className="mt-0.5 text-[17px] font-bold tracking-tight text-[#17243D]" style={{ fontFamily: 'Manrope, sans-serif' }}>Make room for what’s next</h3></div></div>
-                <ArrowUpRight className="mt-1 h-4 w-4 text-[#D95757] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </div>
-              <p className="mt-4 mb-5 max-w-lg text-[12px] leading-5 text-[#64748B]">Keep applications, scholarships, deadlines and documents moving in one clear view.</p>
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="rounded-xl bg-[#F8FAFC] px-3.5 py-3"><FileText className="mb-2 h-4 w-4 text-[#D95757]" /><p className="text-[19px] leading-none font-bold text-[#17243D]">{appRows.length}</p><p className="mt-1.5 text-[10px] text-[#64748B]">Applications</p></div>
-                <div className="rounded-xl bg-[#F8FAFC] px-3.5 py-3"><GraduationCap className="mb-2 h-4 w-4 text-[#176B73]" /><p className="text-[19px] leading-none font-bold text-[#17243D]">{(scholarships as any[]).length}</p><p className="mt-1.5 text-[10px] text-[#64748B]">Scholarships</p></div>
-                <div className="rounded-xl bg-[#F8FAFC] px-3.5 py-3"><CalendarClock className="mb-2 h-4 w-4 text-[#D95757]" /><p className="text-[19px] leading-none font-bold text-[#17243D]">{upcomingDeadlineCount}</p><p className="mt-1.5 text-[10px] text-[#64748B]">Upcoming deadlines</p></div>
-                <div className="rounded-xl bg-[#F8FAFC] px-3.5 py-3"><ClipboardCheck className="mb-2 h-4 w-4 text-[#176B73]" /><p className="text-[19px] leading-none font-bold text-[#17243D]">{docsTotal > 0 ? `${docsDone}/${docsTotal}` : '—'}</p><p className="mt-1.5 text-[10px] text-[#64748B]">Documents ready</p></div>
-              </div>
-              <div className="mt-5 flex items-center gap-2 text-[12px] font-semibold text-[#176B73]">Continue tracking <ArrowUpRight className="h-3.5 w-3.5" /></div>
-            </button>
-
-            <button onClick={onStudy} className="land-card land-link group relative overflow-hidden rounded-[22px] bg-white p-5 sm:p-6 text-left">
-              <div className="absolute top-0 left-0 h-1 w-full" style={{ background: 'linear-gradient(90deg,#19C7B7,#A9DCE8)' }} />
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#DDF4F7] text-[#176B73]"><BookOpen className="h-5 w-5" /></span><div><p className="text-[10px] font-semibold uppercase tracking-[.15em] text-[#64748B]">Study · IELTS</p><h3 className="mt-0.5 text-[17px] font-bold tracking-tight text-[#17243D]" style={{ fontFamily: 'Manrope, sans-serif' }}>Small practice, real progress</h3></div></div>
-                <ArrowUpRight className="mt-1 h-4 w-4 text-[#176B73] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </div>
-              <p className="mt-4 mb-5 max-w-lg text-[12px] leading-5 text-[#64748B]">See your latest scores, weekly practice and time spent building confidence.</p>
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="rounded-xl bg-[#F8FAFC] px-3.5 py-3"><BarChart3 className="mb-2 h-4 w-4 text-[#176B73]" /><p className="text-[19px] leading-none font-bold text-[#17243D]">{currentBand !== null ? currentBand.toFixed(1) : '—'}</p><p className="mt-1.5 text-[10px] text-[#64748B]">Current band</p></div>
-                <div className="rounded-xl bg-[#F8FAFC] px-3.5 py-3"><CalendarClock className="mb-2 h-4 w-4 text-[#176B73]" /><p className="text-[19px] leading-none font-bold text-[#17243D]">{practiceThisWeek.length}</p><p className="mt-1.5 text-[10px] text-[#64748B]">Practice this week</p></div>
-                <div className="rounded-xl bg-[#F8FAFC] px-3.5 py-3"><Clock className="mb-2 h-4 w-4 text-[#176B73]" /><p className="text-[19px] leading-none font-bold text-[#17243D]">{minutesThisWeek}</p><p className="mt-1.5 text-[10px] text-[#64748B]">Minutes this week</p></div>
-                <div className="rounded-xl bg-[#F8FAFC] px-3.5 py-3"><Target className="mb-2 h-4 w-4 text-[#176B73]" /><p className="text-[19px] leading-none font-bold text-[#17243D]">{avgAccuracy !== null ? `${avgAccuracy}%` : '—'}</p><p className="mt-1.5 text-[10px] text-[#64748B]">Average accuracy</p></div>
-              </div>
-              <div className="mt-5 flex items-center gap-2 text-[12px] font-semibold text-[#176B73]">Continue learning <ArrowUpRight className="h-3.5 w-3.5" /></div>
-            </button>
-
-            <button onClick={() => setLocation('/grow/habits')} className="land-card land-link group relative overflow-hidden rounded-[22px] bg-white p-5 sm:p-6 text-left">
-              <div className="absolute top-0 left-0 h-1 w-full" style={{ background: 'linear-gradient(90deg,#42E6B8,#7C6CFF)' }} />
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#E1FAF3] text-[#0F8F72]"><GrowSprout className="h-5 w-5" /></span><div><p className="text-[10px] font-semibold uppercase tracking-[.15em] text-[#64748B]">Grow · Personal</p><h3 className="mt-0.5 text-[17px] font-bold tracking-tight text-[#17243D]" style={{ fontFamily: 'Manrope, sans-serif' }}>Become a little better every day</h3></div></div>
-                <ArrowUpRight className="mt-1 h-4 w-4 text-[#0F8F72] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </div>
-              <p className="mt-4 mb-5 max-w-lg text-[12px] leading-5 text-[#64748B]">Keep your habits, achievements, night journal and honest notes about yourself in one calm place.</p>
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="rounded-xl bg-[#F8FAFC] px-3.5 py-3"><Leaf className="mb-2 h-4 w-4 text-[#0F8F72]" /><p className="text-[19px] leading-none font-bold text-[#17243D]">{homePrayersToday}<span className="text-[12px] font-semibold text-[#64748B]"> / 5</span></p><p className="mt-1.5 text-[10px] text-[#64748B]">Prayers today</p></div>
-                <div className="rounded-xl bg-[#F8FAFC] px-3.5 py-3"><JournalMoon className="mb-2 h-4 w-4 text-[#233B63]" /><p className="text-[19px] leading-none font-bold text-[#17243D]">{homeNightStreak}</p><p className="mt-1.5 text-[10px] text-[#64748B]">Night streak</p></div>
-                <div className="rounded-xl bg-[#F8FAFC] px-3.5 py-3"><Mountain className="mb-2 h-4 w-4 text-[#B8860B]" /><p className="text-[19px] leading-none font-bold text-[#17243D]">{homeAchieved}</p><p className="mt-1.5 text-[10px] text-[#64748B]">Achieved</p></div>
-                <div className="rounded-xl bg-[#F8FAFC] px-3.5 py-3"><SelfBrain className="mb-2 h-4 w-4 text-[#7C6CFF]" /><p className="text-[19px] leading-none font-bold text-[#17243D]">{homeToWorkOn}</p><p className="mt-1.5 text-[10px] text-[#64748B]">To work on</p></div>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {['Planner', 'Achievements', 'Night Journal', 'Know Myself', 'Deep Reflection', 'Daily Life'].map(x => <span key={x} className="rounded-full bg-[#F1F5F9] px-2.5 py-1 text-[10px] font-semibold text-[#475569]">{x}</span>)}
-              </div>
-              <div className="mt-5 flex items-center gap-2 text-[12px] font-semibold text-[#176B73]">Continue growing <ArrowUpRight className="h-3.5 w-3.5" /></div>
-            </button>
-          </div>
-        </section>
-
-        <section className="max-w-[1360px] mx-auto pb-10 sm:pb-12">
-          <div className="rounded-[22px] px-5 sm:px-8 py-6 sm:py-7" style={{ background: '#DDF4F7', border: '1px solid #A9DCE8' }}>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-7">
-              <div className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#176B73]"><GraduationCap className="h-4 w-4" /></span><div><p className="text-[12px] font-bold text-[#233B63]">Structured preparation</p><p className="text-[10px] mt-0.5 text-[#64748B]">Step by step, at your pace</p></div></div>
-              <div className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#B8860B]"><Target className="h-4 w-4" /></span><div><p className="text-[12px] font-bold text-[#233B63]">Stay organized</p><p className="text-[10px] mt-0.5 text-[#64748B]">Keep the details in view</p></div></div>
-              <div className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#176B73]"><TrendingUp className="h-4 w-4" /></span><div><p className="text-[12px] font-bold text-[#233B63]">Track progress</p><p className="text-[10px] mt-0.5 text-[#64748B]">Notice every little gain</p></div></div>
-              <div className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#7C6CFF]"><Rocket className="h-4 w-4" /></span><div><p className="text-[12px] font-bold text-[#233B63]">Move toward your goal</p><p className="text-[10px] mt-0.5 text-[#64748B]">Your next chapter is taking shape</p></div></div>
-            </div>
-          </div>
+          ))}
         </section>
       </main>
 
