@@ -247,6 +247,54 @@
   --sidebar-accent: 218 40% 20%;
 }
 
+/* ── STUDY MODE · WARM BEIGE (light theme) ─────────────────────────────── */
+:root:not(.dark) .study-mode {
+  --background: 43 30% 94%;          /* #F6F3EC page */
+  --foreground: 30 15% 16%;
+  --card: 42 45% 98%;                /* cream */
+  --card-foreground: 30 15% 16%;
+  --card-border: 40 22% 86%;
+  --popover: 42 45% 98%;
+  --popover-foreground: 30 15% 16%;
+  --popover-border: 40 22% 86%;
+  --border: 40 22% 86%;
+  --input: 40 22% 84%;
+  --ring: 37 24% 43%;
+  --primary: 37 24% 43%;             /* warm taupe #8C7B5E */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 40 32% 89%;
+  --secondary-foreground: 30 15% 20%;
+  --muted: 41 28% 90%;
+  --muted-foreground: 33 12% 38%;
+  --accent: 38 48% 46%;              /* amber */
+  --accent-foreground: 0 0% 100%;
+  --chart-1: 37 24% 43%;
+  --chart-2: 152 34% 43%;
+  --chart-3: 40 66% 55%;
+  --chart-4: 8 55% 58%;
+  --chart-5: 38 28% 68%;
+
+  --apps-bg-page: #F6F3EC;
+  --apps-bg-card: #FCFAF5;
+  --apps-border: #E6DFD0;
+  --apps-text-primary: #2A241C;
+  --apps-text-secondary: #6B5F4D;
+  --apps-text-muted: #9A8D78;
+  --apps-accent: #8C7B5E;
+  --apps-accent-light: #E4D9C2;
+  --apps-accent-pale: #F1EBDD;
+  --apps-progress-track: #E6DFD0;
+
+  --sidebar: 40 33% 90%;             /* soft beige rail */
+  --sidebar-foreground: 30 15% 18%;
+  --sidebar-border: 40 22% 80%;
+  --sidebar-primary: 37 24% 43%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 40 30% 84%;
+  --sidebar-accent-foreground: 30 15% 16%;
+  --sidebar-ring: 37 24% 43%;
+}
+
 /* ── GROW MODE (Aurora Green navigation for the personal-growth section) ── */
 .grow-mode {
   --sidebar: 219 45% 16%;

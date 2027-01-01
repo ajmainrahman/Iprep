@@ -634,7 +634,7 @@ function MobileNavDrawer<T extends string>({
 }: MobileNavDrawerProps<T>) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="left" className="w-[min(20rem,88vw)] p-0 flex flex-col bg-sidebar text-sidebar-foreground border-sidebar-border [&_svg.absolute]:text-sidebar-foreground/60">
+      <SheetContent side="left" className={`${productName.toLowerCase()}-mode w-[min(20rem,88vw)] p-0 flex flex-col bg-sidebar text-sidebar-foreground border-sidebar-border [&_svg.absolute]:text-sidebar-foreground/60`}>
         <SheetTitle className="sr-only">{productName} navigation</SheetTitle>
         <div className="flex items-center gap-3 p-5 border-b border-sidebar-border">
           <div className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0" style={{ backgroundColor: 'hsl(var(--sidebar-primary) / 0.18)' }}>
