@@ -2,6 +2,7 @@ import { Sprout as LifeScapeIcon } from 'lucide-react';
 import { Bot as KwBot, Brain as KwBrain, Camera as KwCamera, Eye as KwEye, GraduationCap as KwGraduationCap, Heart as KwHeart, Hourglass as KwHourglass, Lightbulb as KwLightbulb, Plane as KwPlane, Rocket as KwRocket, ShieldCheck as KwShieldCheck, Users as KwUsers, Wallet as KwWallet } from 'lucide-react';
 import React, { useState, lazy, Suspense } from 'react';
 import { SiteName } from '@/components/SiteName';
+import { SideNav } from '@/components/SideNav';
 import { DailyReminder } from '@/components/DailyReminder';
 import { SettingsPanel } from '@/components/SettingsPanel';
 import { Confetti } from '@/components/Confetti';
@@ -616,7 +617,7 @@ function AppSidebar<T extends string>({
 }: SidebarProps<T>) {
   return (
     <aside
-      className={`hidden md:flex flex-col ${collapsed ? 'w-20' : 'w-[17rem]'} bg-sidebar text-sidebar-foreground border-r border-sidebar-border sticky top-0 h-screen shrink-0 transition-[width] duration-200 ease-out`}
+      className={`hidden md:flex flex-col ${collapsed ? 'w-20' : 'w-[17rem]'} bg-sidebar sb-surface text-sidebar-foreground border-r border-sidebar-border sticky top-0 h-screen shrink-0 transition-[width] duration-300 ease-out`}
     >
       <div className={`flex items-center gap-2 p-4 ${collapsed ? 'justify-center' : ''}`}>
         <button
@@ -629,10 +630,10 @@ function AppSidebar<T extends string>({
         </button>
         {!collapsed && (
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0" style={{ backgroundColor: 'hsl(var(--sidebar-primary) / 0.18)' }}>
+            <div className="sb-logo w-10 h-10 rounded-2xl flex items-center justify-center shrink-0" style={{ backgroundColor: 'hsl(var(--sidebar-primary) / 0.18)' }}>
               <ProductIcon className="w-5 h-5" style={{ color: 'hsl(var(--sidebar-primary))' }} />
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 sb-in-soft">
               <p className="display-title truncate" style={{ fontSize: '1.45rem' }}>{productName}</p>
               <p className="display-sub text-sidebar-foreground/60 truncate" style={{ fontSize: '0.85rem' }}>{productSubtitle}</p>
             </div>
@@ -640,37 +641,7 @@ function AppSidebar<T extends string>({
         )}
       </div>
 
-      <nav className="flex-1 px-3 space-y-1 mt-2 overflow-y-auto">
-        {tabs.map(tab => {
-          const isActive = activeTab === tab.id;
-          const Icon = tab.icon;
-          const button = (
-            <button
-              key={tab.id}
-              onClick={() => onTab(tab.id)}
-              aria-current={isActive ? 'page' : undefined}
-              className={`w-full flex items-center gap-3 rounded-xl text-sm transition-all duration-200 ${collapsed ? 'justify-center px-0 py-3' : 'px-3 py-3'} ${
-                isActive ? 'gradient-aurora text-white font-semibold shadow-sm' : 'text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent'
-              }`}
-            >
-              <Icon className="w-4 h-4 shrink-0" />
-              {!collapsed && <span className="flex-1 text-left truncate">{tab.label}</span>}
-              {!collapsed && (tab.badge ?? 0) > 0 && (
-                tab.badge === 1
-                  ? <span className="w-1.5 h-1.5 rounded-full bg-[#D95757] shrink-0" />
-                  : <span className="flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-semibold text-white bg-[#D95757] shrink-0">{tab.badge}</span>
-              )}
-            </button>
-          );
-          if (!collapsed) return button;
-          return (
-            <Tooltip key={tab.id} delayDuration={200}>
-              <TooltipTrigger asChild>{button}</TooltipTrigger>
-              <TooltipContent side="right">{tab.label}{(tab.badge ?? 0) > 0 ? ` · ${tab.badge}` : ''}</TooltipContent>
-            </Tooltip>
-          );
-        })}
-      </nav>
+      <SideNav tabs={tabs} activeTab={activeTab} onTab={onTab} collapsed={collapsed} />
 
       {bottomWidget && !collapsed && (
         <div className="px-3 pb-2">
@@ -685,7 +656,7 @@ function AppSidebar<T extends string>({
         aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         className="flex items-center justify-center gap-2 mx-3 mb-4 h-9 rounded-xl text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent transition-colors text-xs font-medium shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
       >
-        {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <><PanelLeftClose className="w-4 h-4" /> Collapse</>}
+        {collapsed ? <PanelLeftOpen className="w-4 h-4 sb-ico-pop" /> : <><PanelLeftClose className="w-4 h-4" /> <span className="tracking-[.14em] uppercase text-[10px] font-bold">Collapse</span></>}
       </button>
     </aside>
   );
@@ -710,38 +681,19 @@ function MobileNavDrawer<T extends string>({
 }: MobileNavDrawerProps<T>) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="left" className={`${productName.toLowerCase()}-mode w-[min(20rem,88vw)] p-0 flex flex-col bg-sidebar text-sidebar-foreground border-sidebar-border [&_svg.absolute]:text-sidebar-foreground/60`}>
+      <SheetContent side="left" className={`${productName.toLowerCase()}-mode w-[min(20rem,88vw)] p-0 flex flex-col bg-sidebar sb-surface text-sidebar-foreground border-sidebar-border [&_svg.absolute]:text-sidebar-foreground/60`}>
         <SheetTitle className="sr-only">{productName} navigation</SheetTitle>
         <div className="flex items-center gap-3 p-5 border-b border-sidebar-border">
-          <div className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0" style={{ backgroundColor: 'hsl(var(--sidebar-primary) / 0.18)' }}>
+          <div className="sb-logo w-10 h-10 rounded-2xl flex items-center justify-center shrink-0" style={{ backgroundColor: 'hsl(var(--sidebar-primary) / 0.18)' }}>
             <ProductIcon className="w-5 h-5" style={{ color: 'hsl(var(--sidebar-primary))' }} />
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 sb-in-soft">
             <p className="display-title" style={{ fontSize: '1.45rem' }}>{productName}</p>
             <p className="display-sub text-sidebar-foreground/60" style={{ fontSize: '0.85rem' }}>{productSubtitle}</p>
           </div>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
-          {tabs.map(tab => {
-            const isActive = activeTab === tab.id;
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => { onTab(tab.id); onOpenChange(false); }}
-                aria-current={isActive ? 'page' : undefined}
-                className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm transition-all duration-200 ${isActive ? 'gradient-aurora text-white font-semibold shadow-sm' : 'text-sidebar-foreground/75 hover:text-sidebar-foreground hover:bg-sidebar-accent'}`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="flex-1 text-left">{tab.label}</span>
-                {(tab.badge ?? 0) > 0 && (
-                  <span className="flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-semibold text-white bg-[#D95757]">{tab.badge}</span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
+        <SideNav tabs={tabs} activeTab={activeTab} onTab={(t) => { onTab(t); onOpenChange(false); }} />
 
         <button
           type="button"
