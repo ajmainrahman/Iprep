@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query';
 import { Check, Pencil, Sparkles } from 'lucide-react';
 import { api } from '@/lib/api';
-import { GoalsStep, TagsStep, VisionStep, uid, type Goal, type Vision, type Shared, type SetShared } from './Plan2027Parts';
+import { VisionStep } from './Plan2027Vision';
+import { GoalsStep, TagsStep, uid, type Goal, type Vision, type Shared, type SetShared } from './Plan2027Parts';
 
 /* ─── The 2027 Reset: 12 steps to plan the year ────────────────────────────
    One JSON document per user, saved a moment after every change.          */
@@ -177,7 +178,7 @@ export function Plan2027Tab() {
       Object.entries((old.catGoals || {}) as Record<string, string>).forEach(([c, t]) => { if ((t || '').trim()) goals.push({ id: uid(), section: c === 'Money' ? 'money' : c === 'Career' ? 'career' : 'personal', text: t.trim(), cat: c }); });
     }
     const next: Plan = { ...EMPTY, done: d.done || {}, notes: d.notes || {}, text: d.text || {}, goals,
-      vision: { places: d.vision?.places || [], lifestyle: d.vision?.lifestyle || [], habits: d.vision?.habits || [] }, customCats: d.customCats || [] };
+      vision: { places: d.vision?.places || [], lifestyle: d.vision?.lifestyle || [], habits: d.vision?.habits || [], word: d.vision?.word || '' }, customCats: d.customCats || [] };
     hydrated.current = true; latest.current = next; setPlanState(next);
   }, [data]);
 
