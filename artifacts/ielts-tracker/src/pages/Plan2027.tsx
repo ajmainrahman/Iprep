@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Check, Pencil, Sparkles } from 'lucide-react';
 import { api } from '@/lib/api';
 import { VisionStep } from './Plan2027Vision';
+import { MonthlyStep, TidyStep, MoneyStep, GrowthStep, EMPTY_EXTRA, type Extra, type SetExtra } from './Plan2027More';
 import { GoalsStep, TagsStep, uid, type Goal, type Vision, type Shared, type SetShared } from './Plan2027Parts';
 
 /* ─── The 2027 Reset: 12 steps to plan the year ────────────────────────────
@@ -21,10 +22,11 @@ interface Plan {
   goals: Goal[];                          // steps 1–2: goals, each with an optional category tag
   vision: Vision;                         // step 3: places, lifestyle, habits
   customCats: string[];                   // categories the user created
+  extra: Extra;                           // steps 4–7
 }
-const EMPTY: Plan = { done: {}, notes: {}, text: {}, goals: [], vision: { places: [], lifestyle: [], habits: [] }, customCats: [] };
+const EMPTY: Plan = { done: {}, notes: {}, text: {}, goals: [], vision: { places: [], lifestyle: [], habits: [] }, customCats: [], extra: EMPTY_EXTRA };
 
-type Kind = 'goals' | 'tags' | 'vision' | 'list' | 'months' | 'letter';
+type Kind = 'goals' | 'tags' | 'vision' | 'monthly' | 'tidy' | 'money' | 'growth' | 'list' | 'letter';
 interface Step {
   n: number; title: string; hl?: string; kind: Kind; items?: string[]; desc?: string; wide?: boolean;
   hint?: string;
@@ -34,14 +36,10 @@ const STEPS: Step[] = [
   { n: 1, title: 'Decide What You Want From 2027', hl: 'What You Want', kind: 'goals', wide: true },
   { n: 2, title: 'Sort Goals Into Categories', kind: 'tags', wide: true },
   { n: 3, title: 'Build Your 2027 Vision Board', hl: 'Vision Board', kind: 'vision', wide: true },
-  { n: 4, title: 'Set Monthly Goals', kind: 'months',
-    desc: 'Break big goals into monthly targets. Write what you’ll finish by the end of January, February and March.' },
-  { n: 5, title: 'Organise Your Life', hl: 'Organise', kind: 'list',
-    items: ['Declutter your room', 'Clean your phone gallery', 'Sort your laptop files', 'Clear old notes and lists'] },
-  { n: 6, title: 'Plan Your Money', kind: 'list', hint: 'Add the amount or the plan.',
-    items: ['A monthly savings goal', 'Cancel unused subscriptions', 'A simple monthly budget', 'Know what you’re saving for'] },
-  { n: 7, title: 'Make A Personal Growth List', hl: 'Growth', kind: 'list', hint: 'List them here.',
-    items: ['Skills to learn', 'Books to read', 'Things to improve', 'Boundaries to set'] },
+  { n: 4, title: 'Set Monthly Goals', kind: 'monthly', wide: true },
+  { n: 5, title: 'Organise Your Life', hl: 'Organise', kind: 'tidy', wide: true },
+  { n: 6, title: 'Plan Your Money', kind: 'money', wide: true },
+  { n: 7, title: 'Make A Personal Growth List', hl: 'Growth', kind: 'growth', wide: true },
   { n: 8, title: 'Build Your Ideal Routine', kind: 'list', hint: 'Describe how it should look.',
     items: ['Fix your sleep schedule', 'Morning and evening routines', 'Time to move every day', 'A realistic weekly plan'] },
   { n: 9, title: 'Plan Your First 90 Days', hl: 'First 90 Days', kind: 'list',
@@ -54,7 +52,6 @@ const STEPS: Step[] = [
     items: ['Forgive what didn’t happen', 'Stop waiting for perfect timing', 'Choose where your energy goes', 'Show up for the life you want'] },
 ];
 
-const MONTHS = [{ k: 'm1', label: 'January' }, { k: 'm2', label: 'February' }, { k: 'm3', label: 'March' }];
 const PRIORITIES = ['p1', 'p2', 'p3'];
 
 /** 0–1 progress of a single step. */
@@ -71,7 +68,19 @@ function stepProgress(s: Step, p: Plan): number {
     const parts = [p.goals.some(g => g.section !== 'day' && g.text.trim()), p.vision.places.length > 0, p.vision.lifestyle.length > 0, p.vision.habits.length > 0];
     return parts.filter(Boolean).length / parts.length;
   }
-  if (s.kind === 'months') return MONTHS.filter(m => (p.text[m.k] || '').trim()).length / MONTHS.length;
+  if (s.kind === 'monthly') {
+    const l = p.extra.monthly.filter(m => m.month < Math.max(3, p.extra.monthsShown || 3));
+    return l.length ? l.filter(m => m.done).length / l.length : 0;
+  }
+  if (s.kind === 'tidy') return p.extra.tidy.length ? p.extra.tidy.filter(t => t.done).length / p.extra.tidy.length : 0;
+  if (s.kind === 'money') {
+    const m = p.extra.money;
+    return [m.saving > 0, m.subs.length > 0, m.income > 0 && m.budget.length > 0, m.targets.length > 0].filter(Boolean).length / 4;
+  }
+  if (s.kind === 'growth') {
+    const g = p.extra.growth;
+    return [g.skills.length, g.books.length, g.improve.length, g.bounds.length].filter(n => n > 0).length / 4;
+  }
   if (s.kind === 'letter') return (p.text.letter || '').trim().length > 20 ? 1 : 0;
   const items = s.items || [];
   const ticked = items.filter((_, i) => p.done[`${s.n}.${i}`]).length;
@@ -177,8 +186,24 @@ export function Plan2027Tab() {
       secs.forEach((k, i) => { const n = (old.notes?.[`1.${i}`] || '').trim(); if (n) goals.push({ id: uid(), section: k, text: n }); });
       Object.entries((old.catGoals || {}) as Record<string, string>).forEach(([c, t]) => { if ((t || '').trim()) goals.push({ id: uid(), section: c === 'Money' ? 'money' : c === 'Career' ? 'career' : 'personal', text: t.trim(), cat: c }); });
     }
+    const ex0 = ((d as any).extra || {}) as Partial<Extra>;
+    const extra: Extra = {
+      monthly: ex0.monthly || [], monthsShown: ex0.monthsShown || 3, tidy: ex0.tidy || [],
+      money: { ...EMPTY_EXTRA.money, ...(ex0.money || {}) }, growth: { ...EMPTY_EXTRA.growth, ...(ex0.growth || {}) },
+    };
+    if (!(d as any).extra) {
+      // Carry over what was typed into the first version of steps 4–7.
+      const lines = (t?: string) => (t || '').split('\n').map(x => x.trim()).filter(Boolean);
+      ['m1', 'm2', 'm3'].forEach((k, i) => lines(old.text?.[k]).forEach(t => extra.monthly.push({ id: uid(), month: i, text: t })));
+      (['room', 'phone', 'laptop', 'notes'] as const).forEach((a, i) => lines(old.notes?.[`5.${i}`]).forEach(t => extra.tidy.push({ id: uid(), area: a, text: t })));
+      lines(old.notes?.['6.3']).forEach(t => extra.money.targets.push({ id: uid(), name: t, target: 0, saved: 0 }));
+      lines(old.notes?.['7.0']).forEach(t => extra.growth.skills.push({ id: uid(), text: t, pct: 0 }));
+      lines(old.notes?.['7.1']).forEach(t => extra.growth.books.push({ id: uid(), text: t, status: 'to' }));
+      lines(old.notes?.['7.2']).forEach(t => extra.growth.improve.push({ id: uid(), text: t }));
+      lines(old.notes?.['7.3']).forEach(t => extra.growth.bounds.push({ id: uid(), text: t }));
+    }
     const next: Plan = { ...EMPTY, done: d.done || {}, notes: d.notes || {}, text: d.text || {}, goals,
-      vision: { places: d.vision?.places || [], lifestyle: d.vision?.lifestyle || [], habits: d.vision?.habits || [], word: d.vision?.word || '' }, customCats: d.customCats || [] };
+      vision: { places: d.vision?.places || [], lifestyle: d.vision?.lifestyle || [], habits: d.vision?.habits || [], word: d.vision?.word || '' }, customCats: d.customCats || [], extra };
     hydrated.current = true; latest.current = next; setPlanState(next);
   }, [data]);
 
@@ -205,6 +230,7 @@ export function Plan2027Tab() {
 
   const shared: Shared = { goals: plan.goals, vision: plan.vision, customCats: plan.customCats };
   const setShared: SetShared = f => setPlan(p => ({ ...p, ...f({ goals: p.goals, vision: p.vision, customCats: p.customCats }) }));
+  const setExtra: SetExtra = f => setPlan(p => ({ ...p, extra: f(p.extra) }));
   const setDone = (k: string, v: boolean) => setPlan(p => ({ ...p, done: { ...p.done, [k]: v } }));
   const setNote = (k: string, v: string) => setPlan(p => ({ ...p, notes: { ...p.notes, [k]: v } }));
   const setText = (k: string, v: string) => setPlan(p => ({ ...p, text: { ...p.text, [k]: v } }));
@@ -253,19 +279,10 @@ export function Plan2027Tab() {
               {s.kind === 'goals' && <GoalsStep sh={shared} set={setShared} />}
               {s.kind === 'tags' && <TagsStep sh={shared} set={setShared} />}
               {s.kind === 'vision' && <VisionStep sh={shared} set={setShared} />}
-              {s.kind === 'months' && (
-                <>
-                  {s.desc && <p className="p27-desc">{s.desc}</p>}
-                  <div className="p27-months">
-                    {MONTHS.map(m => (
-                      <label key={m.k} className="p27-month">
-                        <span>{m.label}</span>
-                        <Area label={`${m.label} goals`} value={plan.text[m.k] || ''} onChange={v => setText(m.k, v)} placeholder={`What will be finished by the end of ${m.label}?`} rows={3} />
-                      </label>
-                    ))}
-                  </div>
-                </>
-              )}
+              {s.kind === 'monthly' && <MonthlyStep ex={plan.extra} set={setExtra} goals={plan.goals} />}
+              {s.kind === 'tidy' && <TidyStep ex={plan.extra} set={setExtra} />}
+              {s.kind === 'money' && <MoneyStep ex={plan.extra} set={setExtra} />}
+              {s.kind === 'growth' && <GrowthStep ex={plan.extra} set={setExtra} />}
               {s.kind === 'letter' && (
                 <>
                   {s.desc && <p className="p27-desc">{s.desc}</p>}

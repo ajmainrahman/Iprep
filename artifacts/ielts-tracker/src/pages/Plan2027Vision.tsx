@@ -9,7 +9,7 @@ import { CATEGORIES, catColor, uid, VAdd, TILE_GRADS, hash, type Shared, type Se
 
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-function useReveal<T extends HTMLElement>() {
+export function useReveal<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [on, setOn] = useState(false);
   useEffect(() => {
@@ -23,7 +23,7 @@ function useReveal<T extends HTMLElement>() {
   return [ref, on] as const;
 }
 
-function useCountUp(target: number, run: boolean, ms = 1100) {
+export function useCountUp(target: number, run: boolean, ms = 1100) {
   const [v, setV] = useState(0);
   useEffect(() => {
     if (!run) return;

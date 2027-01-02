@@ -25,7 +25,7 @@ const catColors = ['#E0382D', '#2F7A55', '#B8862B', '#3D6FB5', '#8A5AB8', '#C250
 export const catColor = (c: string, all: string[]) => catColors[Math.max(0, all.indexOf(c)) % catColors.length];
 
 /* ─── Step 01 · goals in four sections ─────────────────────────────────── */
-function AddRow({ placeholder, onAdd, label }: { placeholder: string; onAdd: (v: string) => void; label: string }) {
+export function AddRow({ placeholder, onAdd, label }: { placeholder: string; onAdd: (v: string) => void; label: string }) {
   const [v, setV] = useState('');
   const submit = () => { const t = v.trim(); if (!t) return; onAdd(t); setV(''); };
   return (
