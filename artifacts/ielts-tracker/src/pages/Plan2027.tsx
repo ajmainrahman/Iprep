@@ -1,0 +1,286 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Check, Pencil, Sparkles } from 'lucide-react';
+import { api } from '@/lib/api';
+
+/* ─── The 2027 Reset: 12 steps to plan the year ────────────────────────────
+   One JSON document per user, saved a moment after every change.          */
+
+const RED = '#E0382D';
+const PINK = '#F8C9C6';
+const INK = '#1B1814';
+const MUTED = '#6B655A';
+const LINE = '#ECE6D9';
+
+interface Plan {
+  done: Record<string, boolean>;          // "<step>.<item>" → ticked
+  notes: Record<string, string>;          // "<step>.<item>" → note
+  text: Record<string, string>;           // free text fields (months, priorities, letter)
+  cats: string[];                         // chosen categories (step 2)
+  catGoals: Record<string, string>;       // one goal per chosen category
+}
+const EMPTY: Plan = { done: {}, notes: {}, text: {}, cats: [], catGoals: {} };
+
+const CATEGORIES = ['Personal growth', 'Career', 'Money', 'Health', 'Relationships', 'Travel'];
+
+type Kind = 'list' | 'cats' | 'months' | 'letter';
+interface Step {
+  n: number; title: string; hl?: string; kind: Kind; items?: string[]; desc?: string; wide?: boolean;
+  hint?: string;
+}
+
+const STEPS: Step[] = [
+  { n: 1, title: 'Decide What You Want From 2027', hl: 'What You Want', kind: 'list', hint: 'Write a line or two for each one.',
+    items: ['Your personal goals', 'Your money goals', 'Career or study direction', 'What a normal day looks like'] },
+  { n: 2, title: 'Sort Goals Into Categories', kind: 'cats', desc: 'Pick the areas that matter this year, then name one goal for each.' },
+  { n: 3, title: 'Build Your 2027 Vision Board', hl: 'Vision Board', kind: 'list', hint: 'Describe what you would put on the board.',
+    items: ['Images that match your goals', 'Places you want to see', 'Your dream lifestyle', 'Habits you want to have'] },
+  { n: 4, title: 'Set Monthly Goals', kind: 'months',
+    desc: 'Break big goals into monthly targets. Write what you’ll finish by the end of January, February and March.' },
+  { n: 5, title: 'Organise Your Life', hl: 'Organise', kind: 'list',
+    items: ['Declutter your room', 'Clean your phone gallery', 'Sort your laptop files', 'Clear old notes and lists'] },
+  { n: 6, title: 'Plan Your Money', kind: 'list', hint: 'Add the amount or the plan.',
+    items: ['A monthly savings goal', 'Cancel unused subscriptions', 'A simple monthly budget', 'Know what you’re saving for'] },
+  { n: 7, title: 'Make A Personal Growth List', hl: 'Growth', kind: 'list', hint: 'List them here.',
+    items: ['Skills to learn', 'Books to read', 'Things to improve', 'Boundaries to set'] },
+  { n: 8, title: 'Build Your Ideal Routine', kind: 'list', hint: 'Describe how it should look.',
+    items: ['Fix your sleep schedule', 'Morning and evening routines', 'Time to move every day', 'A realistic weekly plan'] },
+  { n: 9, title: 'Plan Your First 90 Days', hl: 'First 90 Days', kind: 'list',
+    items: ['Pick 3 main priorities', 'Break them into monthly goals', 'Decide your first steps', 'Track progress weekly'] },
+  { n: 10, title: 'List The Experiences You Want', kind: 'list', hint: 'Write them down.',
+    items: ['Places to explore', 'New things to try', 'People to see more', 'Things just for you'] },
+  { n: 11, title: 'Write To Your Future Self', hl: 'Future Self', kind: 'letter', wide: true,
+    desc: 'Where you are now, what you’re working toward and who you hope to be by December 2027.' },
+  { n: 12, title: 'Give Yourself A Fresh Start', kind: 'list', wide: true,
+    items: ['Forgive what didn’t happen', 'Stop waiting for perfect timing', 'Choose where your energy goes', 'Show up for the life you want'] },
+];
+
+const MONTHS = [{ k: 'm1', label: 'January' }, { k: 'm2', label: 'February' }, { k: 'm3', label: 'March' }];
+const PRIORITIES = ['p1', 'p2', 'p3'];
+
+/** 0–1 progress of a single step. */
+function stepProgress(s: Step, p: Plan): number {
+  if (s.kind === 'cats') {
+    if (!p.cats.length) return 0;
+    return p.cats.filter(c => (p.catGoals[c] || '').trim()).length / p.cats.length;
+  }
+  if (s.kind === 'months') return MONTHS.filter(m => (p.text[m.k] || '').trim()).length / MONTHS.length;
+  if (s.kind === 'letter') return (p.text.letter || '').trim().length > 20 ? 1 : 0;
+  const items = s.items || [];
+  const ticked = items.filter((_, i) => p.done[`${s.n}.${i}`]).length;
+  if (s.n === 9) {
+    const pri = PRIORITIES.filter(k => (p.text[k] || '').trim()).length;
+    return (ticked + pri / PRIORITIES.length) / (items.length + 1);
+  }
+  return ticked / items.length;
+}
+
+/* ─── Small pieces ─────────────────────────────────────────────────────── */
+function Title({ s }: { s: Step }) {
+  const i = s.hl ? s.title.indexOf(s.hl) : -1;
+  return (
+    <h3 className="p27-title">
+      {i < 0 ? s.title : (<>{s.title.slice(0, i)}<span className="p27-hl">{s.hl}</span>{s.title.slice(i + (s.hl as string).length)}</>)}
+    </h3>
+  );
+}
+
+function Tick({ on }: { on: boolean }) {
+  return (
+    <span className={`p27-tick ${on ? 'on' : ''}`} aria-hidden="true">
+      {on && <Check className="h-3 w-3" strokeWidth={3.5} />}
+    </span>
+  );
+}
+
+function Area({ value, onChange, placeholder, rows = 3, label }: { value: string; onChange: (v: string) => void; placeholder: string; rows?: number; label: string }) {
+  return (
+    <textarea
+      aria-label={label}
+      value={value}
+      rows={rows}
+      placeholder={placeholder}
+      onChange={e => onChange(e.target.value)}
+      className="p27-area"
+    />
+  );
+}
+
+function ListStep({ s, p, setDone, setNote, setText }: {
+  s: Step; p: Plan; setDone: (k: string, v: boolean) => void; setNote: (k: string, v: string) => void; setText: (k: string, v: string) => void;
+}) {
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <ul className="p27-list">
+      {(s.items || []).map((label, i) => {
+        const key = `${s.n}.${i}`;
+        const on = !!p.done[key];
+        const hasNote = !!(p.notes[key] || '').trim();
+        const isOpen = open === i;
+        return (
+          <li key={key}>
+            <div className="p27-row">
+              <button type="button" className={`p27-item ${on ? 'done' : ''}`} onClick={() => setDone(key, !on)} aria-pressed={on} data-testid={`p27-item-${key}`}>
+                <Tick on={on} />
+                <span className="p27-label">{label}</span>
+              </button>
+              <button type="button" className={`p27-pen ${hasNote || isOpen ? 'has' : ''}`} onClick={() => setOpen(isOpen ? null : i)}
+                aria-label={`Notes for ${label}`} aria-expanded={isOpen} title="Write notes">
+                <Pencil className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            {s.n === 9 && i === 0 && (
+              <div className="p27-prio">
+                {PRIORITIES.map((k, n) => (
+                  <input key={k} value={p.text[k] || ''} onChange={e => setText(k, e.target.value)} placeholder={`Priority ${n + 1}`} aria-label={`Priority ${n + 1}`} className="p27-input" maxLength={120} />
+                ))}
+              </div>
+            )}
+            {isOpen && (
+              <div className="p27-note">
+                <Area label={`Notes for ${label}`} value={p.notes[key] || ''} onChange={v => setNote(key, v)} placeholder={s.hint || 'Write here…'} rows={3} />
+              </div>
+            )}
+            {!isOpen && hasNote && <p className="p27-peek" onClick={() => setOpen(i)}>{(p.notes[key] || '').trim()}</p>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function CatsStep({ s, p, setPlan }: { s: Step; p: Plan; setPlan: (f: (p: Plan) => Plan) => void }) {
+  const toggle = (c: string) => setPlan(pl => ({ ...pl, cats: pl.cats.includes(c) ? pl.cats.filter(x => x !== c) : [...pl.cats, c] }));
+  return (
+    <>
+      {s.desc && <p className="p27-desc">{s.desc}</p>}
+      <div className="p27-chips">
+        {CATEGORIES.map(c => (
+          <button key={c} type="button" onClick={() => toggle(c)} aria-pressed={p.cats.includes(c)} className={`p27-chip ${p.cats.includes(c) ? 'on' : ''}`}>{c}</button>
+        ))}
+      </div>
+      {p.cats.length > 0 && (
+        <div className="p27-goals">
+          {p.cats.map(c => (
+            <label key={c} className="p27-goal">
+              <span>{c}</span>
+              <input value={p.catGoals[c] || ''} maxLength={160} placeholder={`My main ${c.toLowerCase()} goal for 2027`}
+                onChange={e => setPlan(pl => ({ ...pl, catGoals: { ...pl.catGoals, [c]: e.target.value } }))} className="p27-input" />
+            </label>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+/* ─── Page ─────────────────────────────────────────────────────────────── */
+export function Plan2027Tab() {
+  const { data, isLoading, isError } = useQuery({ queryKey: ['plan27'], queryFn: () => api.getPlan27(), staleTime: Infinity });
+  const [plan, setPlanState] = useState<Plan>(EMPTY);
+  const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const hydrated = useRef(false);
+  const dirty = useRef(false);
+  const latest = useRef<Plan>(EMPTY);
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    if (hydrated.current || !data || data.error) return;
+    const d = (data.data || {}) as Partial<Plan>;
+    const next: Plan = { ...EMPTY, ...d, done: d.done || {}, notes: d.notes || {}, text: d.text || {}, cats: d.cats || [], catGoals: d.catGoals || {} };
+    hydrated.current = true; latest.current = next; setPlanState(next);
+  }, [data]);
+
+  const flush = useCallback(async () => {
+    if (!dirty.current) return;
+    dirty.current = false;
+    setState('saving');
+    try {
+      const r = await api.savePlan27(latest.current as unknown as Record<string, unknown>);
+      if (r?.error) throw new Error(r.error);
+      setState('saved');
+    } catch { dirty.current = true; setState('error'); }
+  }, []);
+
+  const setPlan = useCallback((f: (p: Plan) => Plan) => {
+    if (!hydrated.current) return;
+    const next = f(latest.current);
+    latest.current = next; dirty.current = true; setPlanState(next); setState('saving');
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(flush, 700);
+  }, [flush]);
+
+  useEffect(() => () => { window.clearTimeout(timer.current); if (dirty.current) void api.savePlan27(latest.current as unknown as Record<string, unknown>); }, []);
+
+  const setDone = (k: string, v: boolean) => setPlan(p => ({ ...p, done: { ...p.done, [k]: v } }));
+  const setNote = (k: string, v: string) => setPlan(p => ({ ...p, notes: { ...p.notes, [k]: v } }));
+  const setText = (k: string, v: string) => setPlan(p => ({ ...p, text: { ...p.text, [k]: v } }));
+
+  const progress = useMemo(() => STEPS.map(s => stepProgress(s, plan)), [plan]);
+  const complete = progress.filter(x => x >= 0.999).length;
+  const overall = Math.round((progress.reduce((a, b) => a + b, 0) / STEPS.length) * 100);
+
+  if (isLoading) return <div className="p27-skel" aria-busy="true"><div /><div /><div /></div>;
+  if (isError || data?.error) return <div className="p27-card" role="alert">Could not load your 2027 plan. Check your connection and try again.</div>;
+
+  return (
+    <div className="p27">
+      <section className="p27-hero">
+        <div className="p27-hero-text">
+          <span className="p27-eyebrow"><Sparkles className="h-3.5 w-3.5" /> 12 steps</span>
+          <h2 className="p27-h2">Your <em>2027</em> reset</h2>
+          <p>Tick each step off, write your answers and come back whenever you like. Everything saves by itself.</p>
+        </div>
+        <div className="p27-hero-meter" aria-label={`${overall}% complete`}>
+          <div className="p27-ring" style={{ ['--p' as any]: overall }}>
+            <span>{overall}<small>%</small></span>
+          </div>
+          <div className="p27-meter-copy">
+            <b>{complete} of {STEPS.length}</b>
+            <span>steps complete</span>
+            <em className={`p27-save ${state}`} aria-live="polite">{state === 'saving' ? 'Saving…' : state === 'saved' ? 'Saved' : state === 'error' ? 'Not saved — will retry' : ' '}</em>
+          </div>
+        </div>
+      </section>
+
+      <div className="p27-grid">
+        {STEPS.map((s, idx) => {
+          const pr = progress[idx];
+          const finished = pr >= 0.999;
+          return (
+            <article key={s.n} className={`p27-card ${s.wide ? 'wide' : ''} ${finished ? 'finished' : ''}`} style={{ animationDelay: `${Math.min(idx, 8) * 60}ms` }} data-testid={`p27-step-${s.n}`}>
+              <header className="p27-head">
+                <span className="p27-num">{String(s.n).padStart(2, '0')}</span>
+                <Title s={s} />
+                {finished && <span className="p27-done"><Check className="h-3 w-3" strokeWidth={3.5} /> Done</span>}
+              </header>
+              <div className="p27-bar" aria-hidden="true"><i style={{ width: `${Math.round(pr * 100)}%` }} /></div>
+
+              {s.kind === 'list' && <ListStep s={s} p={plan} setDone={setDone} setNote={setNote} setText={setText} />}
+              {s.kind === 'cats' && <CatsStep s={s} p={plan} setPlan={setPlan} />}
+              {s.kind === 'months' && (
+                <>
+                  {s.desc && <p className="p27-desc">{s.desc}</p>}
+                  <div className="p27-months">
+                    {MONTHS.map(m => (
+                      <label key={m.k} className="p27-month">
+                        <span>{m.label}</span>
+                        <Area label={`${m.label} goals`} value={plan.text[m.k] || ''} onChange={v => setText(m.k, v)} placeholder={`What will be finished by the end of ${m.label}?`} rows={3} />
+                      </label>
+                    ))}
+                  </div>
+                </>
+              )}
+              {s.kind === 'letter' && (
+                <>
+                  {s.desc && <p className="p27-desc">{s.desc}</p>}
+                  <Area label="Letter to my future self" value={plan.text.letter || ''} onChange={v => setText('letter', v)} placeholder="Dear December 2027 me…" rows={8} />
+                </>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

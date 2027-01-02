@@ -19,7 +19,7 @@ import {
   Home, TrendingUp, BookOpen, Target, BookMarked, Compass, CalendarClock,
   ChevronRight, Quote, ClipboardCheck, Clock, Gauge, Headphones, PenLine, FilePlus2,
   Rocket, ArrowUpRight, ListChecks, CircleCheckBig, ChevronDown, Zap, Linkedin, Youtube, Twitter, Leaf, Mountain,
-  SpellCheck, Flame, Info,
+  SpellCheck, Flame, Info, Flag as PlanFlag,
 } from 'lucide-react';
 import { Moon as JournalMoon, Brain as SelfBrain } from 'lucide-react';
 import { Sprout as GrowSprout } from 'lucide-react';
@@ -47,6 +47,7 @@ const NightJournalTab = lazy(() => import('@/pages/NightJournal').then(m => ({ d
 const KnowMyselfTab = lazy(() => import('@/pages/KnowMyself').then(m => ({ default: m.KnowMyselfTab })));
 const DeepReflectionTab = lazy(() => import('@/pages/DeepReflection').then(m => ({ default: m.DeepReflectionTab })));
 const DailyLifeTab = lazy(() => import('@/pages/DailyLife').then(m => ({ default: m.DailyLifeTab })));
+const Plan2027Tab = lazy(() => import('@/pages/Plan2027').then(m => ({ default: m.Plan2027Tab })));
 const PlannerTab = lazy(() => import('@/pages/planner/Planner').then(m => ({ default: m.PlannerTab })));
 
 // After the first screen is up, quietly fetch the other pages so switching tabs feels instant.
@@ -85,7 +86,7 @@ const queryClient = new QueryClient({
 type AppMode  = 'home' | 'fly' | 'study';
 type FlyTab   = 'overview' | 'applications' | 'tests' | 'scholarships' | 'documents' | 'templates' | 'notepad' | 'habits' | 'achievements' | 'journal' | 'myself';
 type StudyTab = 'dashboard' | 'analytics' | 'scores' | 'study' | 'practice' | 'vocab' | 'spelling' | 'planning' | 'journey';
-type GrowTab  = 'planner' | 'habits' | 'achievements' | 'journal' | 'myself' | 'reflection' | 'life' | 'lifescape';
+type GrowTab  = 'planner' | 'plan27' | 'habits' | 'achievements' | 'journal' | 'myself' | 'reflection' | 'life' | 'lifescape';
 
 /* ─── DATE / STREAK HELPERS ─────────────────────────────────────────────── */
 /** YYYY-MM-DD in LOCAL timezone — never use toISOString() for date comparisons */
@@ -559,6 +560,7 @@ const FLY_TABS: NavItem<FlyTab>[] = [
 
 const GROW_TABS: NavItem<GrowTab>[] = [
   { id: 'planner',      label: 'Planner',       icon: PlannerIcon },
+  { id: 'plan27',       label: '2027 Plan',     icon: PlanFlag },
   { id: 'achievements', label: 'Achievements',  icon: Mountain },
   { id: 'journal',      label: 'Night Journal', icon: JournalMoon },
   { id: 'myself',       label: 'Know Myself',   icon: SelfBrain },
@@ -1043,6 +1045,7 @@ function GrowLayout() {
             {tab === 'reflection'   && <DeepReflectionTab />}
             {tab === 'life'         && <DailyLifeTab />}
             {tab === 'planner'      && <PlannerTab />}
+            {tab === 'plan27'       && <Plan2027Tab />}
           </Suspense></div>
         </main>
       </div>

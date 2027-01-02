@@ -22,3 +22,4 @@ export * from "./journey-planner";
 export * from "./notice-boards";
 export * from "./scheduled-sessions";
 export * from "./spelling-attempts";
+export * from "./plan2027";

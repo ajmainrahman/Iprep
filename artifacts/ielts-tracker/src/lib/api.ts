@@ -95,6 +95,8 @@ export const api = {
   deleteSelfNote: (id: number) => del(`/api/myself/notes/${id}`),
 
   pgBoot: () => get('/api/pg/boot'),
+  getPlan27: () => get('/api/plan2027'),
+  savePlan27: (data: Record<string, unknown>) => put('/api/plan2027', { data }),
   pgSetPrefs: (body: Record<string, unknown>) => put('/api/pg/prefs', body),
   pgRange: (from: string, to: string) => get(`/api/pg/range?from=${from}&to=${to}`),
   pgAddTask: (body: Record<string, unknown>) => post('/api/pg/tasks', body),
