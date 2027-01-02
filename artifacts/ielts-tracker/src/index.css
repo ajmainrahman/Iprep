@@ -404,3 +404,36 @@
 .display-title { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 1.6rem; line-height: 1.05; letter-spacing: 0; }
 .display-sub { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; font-size: 0.95rem; line-height: 1.2; }
 .user-menu-pop { animation: page-in .16s ease-out both; transform-origin: top right; }
+
+/* ─── Sidebar v2: gliding indicator, staggered entrance, refined type ─── */
+.sb-surface { background-image: radial-gradient(120% 55% at 0% 0%, hsl(var(--sidebar-primary) / .16), transparent 62%), linear-gradient(180deg, rgba(255,255,255,.035), transparent 28%, rgba(0,0,0,.22)); }
+.sb-eyebrow { display:flex; align-items:center; gap:10px; padding:14px 14px 10px; font-family:'Manrope',sans-serif; font-size:10px; font-weight:800; letter-spacing:.3em; text-transform:uppercase; color:rgba(255,255,255,.38); }
+.sb-eyebrow::after { content:''; flex:1; height:1px; background:linear-gradient(90deg, rgba(242,199,92,.45), transparent); }
+.sb-ind { position:absolute; left:0; right:0; top:0; border-radius:14px; pointer-events:none; z-index:0; transition:transform .55s cubic-bezier(.2,.9,.25,1.08), height .3s ease;
+  background:linear-gradient(90deg, hsl(var(--sidebar-primary) / .28), hsl(var(--sidebar-primary) / .07)); border:1px solid hsl(var(--sidebar-primary) / .4);
+  box-shadow:0 10px 26px -12px hsl(var(--sidebar-primary) / .75), inset 0 1px 0 rgba(255,255,255,.09); }
+.sb-ind::before { content:''; position:absolute; left:-1px; top:50%; width:3px; height:54%; transform:translateY(-50%); border-radius:0 3px 3px 0; background:#F2C75C; box-shadow:0 0 14px rgba(242,199,92,.85); }
+.sb-item { position:relative; z-index:1; display:flex; align-items:center; gap:12px; width:100%; padding:11px 14px; border-radius:14px; text-align:left;
+  font-family:'Manrope',sans-serif; font-size:13.5px; font-weight:600; letter-spacing:.005em; color:rgba(255,255,255,.62); background:transparent;
+  transition:color .2s ease, background-color .2s ease; animation:sb-in .55s cubic-bezier(.2,.7,.2,1) both; }
+.sb-item:hover { color:#fff; background:rgba(255,255,255,.05); }
+.sb-item.on { color:#fff; font-weight:700; background:transparent; }
+.sb-item:focus-visible { outline:2px solid hsl(var(--sidebar-ring)); outline-offset:-2px; }
+.sb-ico { width:17px; height:17px; transition:transform .4s cubic-bezier(.3,1.6,.5,1), color .2s; }
+.sb-item:hover .sb-ico { transform:scale(1.2) rotate(-7deg); }
+.sb-item.on .sb-ico { color:#F5D68A; }
+.sb-label { flex:1; transition:transform .25s ease; }
+.sb-item:hover .sb-label { transform:translateX(3px); }
+.sb-collapsed .sb-item { justify-content:center; padding:12px 0; }
+.sb-badge { display:flex; align-items:center; justify-content:center; min-width:19px; height:19px; padding:0 5px; border-radius:99px; font-size:10px; font-weight:800; color:#fff; background:#D95757; animation:sb-pulse 2.6s ease-in-out infinite; }
+.sb-dot { width:7px; height:7px; border-radius:50%; background:#D95757; animation:sb-pulse 2.6s ease-in-out infinite; }
+.sb-logo { position:relative; }
+.sb-logo::before { content:''; position:absolute; inset:-3px; border-radius:21px; padding:1.5px; background:conic-gradient(from 0deg, transparent 0 55%, hsl(var(--sidebar-primary)), #F2C75C, transparent 95%); animation:sb-spin 7s linear infinite;
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; opacity:.85; }
+.sb-in-soft { animation:sb-in .6s cubic-bezier(.2,.7,.2,1) .05s both; }
+.sb-ico-pop { animation:sb-pop .4s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes sb-in { from { opacity:0; transform:translateX(-14px); } to { opacity:1; transform:none; } }
+@keyframes sb-spin { to { transform:rotate(360deg); } }
+@keyframes sb-pop { from { transform:scale(.6) rotate(-20deg); opacity:0; } to { transform:none; opacity:1; } }
+@keyframes sb-pulse { 0%,100% { box-shadow:0 0 0 0 rgba(217,87,87,.55); } 50% { box-shadow:0 0 0 5px rgba(217,87,87,0); } }
+@media (prefers-reduced-motion: reduce) { .sb-item, .sb-in-soft, .sb-badge, .sb-dot, .sb-logo::before, .sb-ico-pop { animation:none; } .sb-ind { transition:none; } .sb-ico, .sb-label { transition:none; } }
