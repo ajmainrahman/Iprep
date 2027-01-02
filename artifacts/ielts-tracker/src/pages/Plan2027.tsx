@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query';
 import { Check, Pencil, Sparkles } from 'lucide-react';
 import { api } from '@/lib/api';
+import { GoalsStep, TagsStep, VisionStep, uid, type Goal, type Vision, type Shared, type SetShared } from './Plan2027Parts';
 
 /* ─── The 2027 Reset: 12 steps to plan the year ────────────────────────────
    One JSON document per user, saved a moment after every change.          */
@@ -16,25 +17,22 @@ interface Plan {
   done: Record<string, boolean>;          // "<step>.<item>" → ticked
   notes: Record<string, string>;          // "<step>.<item>" → note
   text: Record<string, string>;           // free text fields (months, priorities, letter)
-  cats: string[];                         // chosen categories (step 2)
-  catGoals: Record<string, string>;       // one goal per chosen category
+  goals: Goal[];                          // steps 1–2: goals, each with an optional category tag
+  vision: Vision;                         // step 3: places, lifestyle, habits
+  customCats: string[];                   // categories the user created
 }
-const EMPTY: Plan = { done: {}, notes: {}, text: {}, cats: [], catGoals: {} };
+const EMPTY: Plan = { done: {}, notes: {}, text: {}, goals: [], vision: { places: [], lifestyle: [], habits: [] }, customCats: [] };
 
-const CATEGORIES = ['Personal growth', 'Career', 'Money', 'Health', 'Relationships', 'Travel'];
-
-type Kind = 'list' | 'cats' | 'months' | 'letter';
+type Kind = 'goals' | 'tags' | 'vision' | 'list' | 'months' | 'letter';
 interface Step {
   n: number; title: string; hl?: string; kind: Kind; items?: string[]; desc?: string; wide?: boolean;
   hint?: string;
 }
 
 const STEPS: Step[] = [
-  { n: 1, title: 'Decide What You Want From 2027', hl: 'What You Want', kind: 'list', hint: 'Write a line or two for each one.',
-    items: ['Your personal goals', 'Your money goals', 'Career or study direction', 'What a normal day looks like'] },
-  { n: 2, title: 'Sort Goals Into Categories', kind: 'cats', desc: 'Pick the areas that matter this year, then name one goal for each.' },
-  { n: 3, title: 'Build Your 2027 Vision Board', hl: 'Vision Board', kind: 'list', hint: 'Describe what you would put on the board.',
-    items: ['Images that match your goals', 'Places you want to see', 'Your dream lifestyle', 'Habits you want to have'] },
+  { n: 1, title: 'Decide What You Want From 2027', hl: 'What You Want', kind: 'goals', wide: true },
+  { n: 2, title: 'Sort Goals Into Categories', kind: 'tags', wide: true },
+  { n: 3, title: 'Build Your 2027 Vision Board', hl: 'Vision Board', kind: 'vision', wide: true },
   { n: 4, title: 'Set Monthly Goals', kind: 'months',
     desc: 'Break big goals into monthly targets. Write what you’ll finish by the end of January, February and March.' },
   { n: 5, title: 'Organise Your Life', hl: 'Organise', kind: 'list',
@@ -60,9 +58,17 @@ const PRIORITIES = ['p1', 'p2', 'p3'];
 
 /** 0–1 progress of a single step. */
 function stepProgress(s: Step, p: Plan): number {
-  if (s.kind === 'cats') {
-    if (!p.cats.length) return 0;
-    return p.cats.filter(c => (p.catGoals[c] || '').trim()).length / p.cats.length;
+  if (s.kind === 'goals') {
+    const secs = ['personal', 'money', 'career', 'day'] as const;
+    return secs.filter(k => p.goals.some(g => g.section === k && g.text.trim())).length / secs.length;
+  }
+  if (s.kind === 'tags') {
+    const real = p.goals.filter(g => g.section !== 'day' && g.text.trim());
+    return real.length ? real.filter(g => g.cat).length / real.length : 0;
+  }
+  if (s.kind === 'vision') {
+    const parts = [p.goals.some(g => g.section !== 'day' && g.text.trim()), p.vision.places.length > 0, p.vision.lifestyle.length > 0, p.vision.habits.length > 0];
+    return parts.filter(Boolean).length / parts.length;
   }
   if (s.kind === 'months') return MONTHS.filter(m => (p.text[m.k] || '').trim()).length / MONTHS.length;
   if (s.kind === 'letter') return (p.text.letter || '').trim().length > 20 ? 1 : 0;
@@ -149,31 +155,6 @@ function ListStep({ s, p, setDone, setNote, setText }: {
   );
 }
 
-function CatsStep({ s, p, setPlan }: { s: Step; p: Plan; setPlan: (f: (p: Plan) => Plan) => void }) {
-  const toggle = (c: string) => setPlan(pl => ({ ...pl, cats: pl.cats.includes(c) ? pl.cats.filter(x => x !== c) : [...pl.cats, c] }));
-  return (
-    <>
-      {s.desc && <p className="p27-desc">{s.desc}</p>}
-      <div className="p27-chips">
-        {CATEGORIES.map(c => (
-          <button key={c} type="button" onClick={() => toggle(c)} aria-pressed={p.cats.includes(c)} className={`p27-chip ${p.cats.includes(c) ? 'on' : ''}`}>{c}</button>
-        ))}
-      </div>
-      {p.cats.length > 0 && (
-        <div className="p27-goals">
-          {p.cats.map(c => (
-            <label key={c} className="p27-goal">
-              <span>{c}</span>
-              <input value={p.catGoals[c] || ''} maxLength={160} placeholder={`My main ${c.toLowerCase()} goal for 2027`}
-                onChange={e => setPlan(pl => ({ ...pl, catGoals: { ...pl.catGoals, [c]: e.target.value } }))} className="p27-input" />
-            </label>
-          ))}
-        </div>
-      )}
-    </>
-  );
-}
-
 /* ─── Page ─────────────────────────────────────────────────────────────── */
 export function Plan2027Tab() {
   const { data, isLoading, isError } = useQuery({ queryKey: ['plan27'], queryFn: () => api.getPlan27(), staleTime: Infinity });
@@ -187,7 +168,16 @@ export function Plan2027Tab() {
   useEffect(() => {
     if (hydrated.current || !data || data.error) return;
     const d = (data.data || {}) as Partial<Plan>;
-    const next: Plan = { ...EMPTY, ...d, done: d.done || {}, notes: d.notes || {}, text: d.text || {}, cats: d.cats || [], catGoals: d.catGoals || {} };
+    const old = d as any;
+    let goals: Goal[] = Array.isArray(d.goals) ? d.goals : [];
+    if (!Array.isArray(d.goals)) {
+      // Carry over anything typed into the first version of steps 1–2.
+      const secs = ['personal', 'money', 'career', 'day'] as const;
+      secs.forEach((k, i) => { const n = (old.notes?.[`1.${i}`] || '').trim(); if (n) goals.push({ id: uid(), section: k, text: n }); });
+      Object.entries((old.catGoals || {}) as Record<string, string>).forEach(([c, t]) => { if ((t || '').trim()) goals.push({ id: uid(), section: c === 'Money' ? 'money' : c === 'Career' ? 'career' : 'personal', text: t.trim(), cat: c }); });
+    }
+    const next: Plan = { ...EMPTY, done: d.done || {}, notes: d.notes || {}, text: d.text || {}, goals,
+      vision: { places: d.vision?.places || [], lifestyle: d.vision?.lifestyle || [], habits: d.vision?.habits || [] }, customCats: d.customCats || [] };
     hydrated.current = true; latest.current = next; setPlanState(next);
   }, [data]);
 
@@ -212,6 +202,8 @@ export function Plan2027Tab() {
 
   useEffect(() => () => { window.clearTimeout(timer.current); if (dirty.current) void api.savePlan27(latest.current as unknown as Record<string, unknown>); }, []);
 
+  const shared: Shared = { goals: plan.goals, vision: plan.vision, customCats: plan.customCats };
+  const setShared: SetShared = f => setPlan(p => ({ ...p, ...f({ goals: p.goals, vision: p.vision, customCats: p.customCats }) }));
   const setDone = (k: string, v: boolean) => setPlan(p => ({ ...p, done: { ...p.done, [k]: v } }));
   const setNote = (k: string, v: string) => setPlan(p => ({ ...p, notes: { ...p.notes, [k]: v } }));
   const setText = (k: string, v: string) => setPlan(p => ({ ...p, text: { ...p.text, [k]: v } }));
@@ -257,7 +249,9 @@ export function Plan2027Tab() {
               <div className="p27-bar" aria-hidden="true"><i style={{ width: `${Math.round(pr * 100)}%` }} /></div>
 
               {s.kind === 'list' && <ListStep s={s} p={plan} setDone={setDone} setNote={setNote} setText={setText} />}
-              {s.kind === 'cats' && <CatsStep s={s} p={plan} setPlan={setPlan} />}
+              {s.kind === 'goals' && <GoalsStep sh={shared} set={setShared} />}
+              {s.kind === 'tags' && <TagsStep sh={shared} set={setShared} />}
+              {s.kind === 'vision' && <VisionStep sh={shared} set={setShared} />}
               {s.kind === 'months' && (
                 <>
                   {s.desc && <p className="p27-desc">{s.desc}</p>}
